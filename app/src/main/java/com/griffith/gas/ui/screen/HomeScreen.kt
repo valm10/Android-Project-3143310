@@ -1,4 +1,4 @@
-package com.griffith.gas.uis.screens
+package com.griffith.gas.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,7 @@ fun HomeScreen() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Gas App First Element",
+            text = "Start Run",
             style = MaterialTheme.typography.headlineLarge
         )
         Button(onClick = { println("Clicked") }) {
