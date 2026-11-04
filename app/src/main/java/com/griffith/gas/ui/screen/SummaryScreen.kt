@@ -43,7 +43,7 @@ fun SummaryScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(text = "Summary", style = MaterialTheme.typography.headlineLarge)
+        Text(text = "Summary", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -63,7 +63,9 @@ fun SummaryScreen(
         ) {
             Text(text = "Speed Graph Coming soon")
         }
-        Button(onClick = { }) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { }) {
             Text("Back Home")
         }
     }

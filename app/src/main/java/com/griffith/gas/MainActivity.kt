@@ -17,7 +17,12 @@ class MainActivity : ComponentActivity() {
             GasTheme {
                 //HomeScreen()
                 //LiveSessionScreen()
-                SummaryScreen()
+                SummaryScreen(
+                    peakSpeed = "45 km/h",
+                    distance = "100 m",
+                    sprints = 6,
+                    fatiguePoint = "100"
+                )
                 }
             }
         }
