@@ -1,2 +1,84 @@
 package com.griffith.gas.ui.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.griffith.gas.ui.theme.GasTheme
+
+@Composable
+fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = label)
+        Text(text = value)
+    }
+}
+
+@Composable
+fun SummaryScreen(
+    peakSpeed: String,
+    distance: String,
+    sprints: Int,
+    fatiguePoint: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(text = "Summary", style = MaterialTheme.typography.headlineLarge)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                InfoRow(label = "Peak", value = peakSpeed)
+                InfoRow(label = "Distance", value = distance)
+                InfoRow(label = "Sprints", value = "$sprints")
+                InfoRow(label = "Fatigue", value = fatiguePoint)
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = "Speed Graph Coming soon")
+        }
+        Button(onClick = { }) {
+            Text("Back Home")
+        }
+    }
+}
+
+@Composable
+@Preview(showBackground = true)
+fun SummaryScreenPreview() {
+    GasTheme {
+        SummaryScreen(
+            peakSpeed = "100 km/h",
+            distance = "100 m",
+            sprints = 3,
+            fatiguePoint = "100"
+        )
+    }
+}
+

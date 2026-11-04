@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import com.griffith.gas.ui.theme.GasTheme
 import com.griffith.gas.ui.screen.HomeScreen
 import com.griffith.gas.ui.screen.LiveSessionScreen
+import com.griffith.gas.ui.screen.SummaryScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,7 +16,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             GasTheme {
                 //HomeScreen()
-                LiveSessionScreen()
+                //LiveSessionScreen()
+                SummaryScreen()
                 }
             }
         }
