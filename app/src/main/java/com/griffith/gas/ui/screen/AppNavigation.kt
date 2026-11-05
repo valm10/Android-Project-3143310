@@ -1,19 +1,26 @@
 package com.griffith.gas.ui.screen
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.griffith.gas.SettingsActivity
 
 @Composable
 fun AppNavigation() {
+    val context = LocalContext.current
     val navControl = rememberNavController()
     NavHost(navController = navControl, startDestination = "home") {
         //Navigation button
         composable("home") {
-            HomeScreen(onStartClick = { navControl.navigate("liveSession") })
+            HomeScreen(
+                onStartClick = { navControl.navigate("liveSession") },
+                onSettingsClick = { Intent(context, SettingsActivity::class.java) }
+            )
         }
         //Navigation button carries value to next screen
         composable("liveSession") {

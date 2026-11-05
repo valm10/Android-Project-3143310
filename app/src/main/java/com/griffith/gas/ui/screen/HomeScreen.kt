@@ -14,30 +14,44 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
 
-//Home Screen function with a column layout and a button
+//Home Screen function with a column layout and two buttons
 @Composable
-fun HomeScreen(onStartClick: () -> Unit) {
+fun HomeScreen(
+    onStartClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Start Run",
-            style = MaterialTheme.typography.headlineLarge,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         )
-        Button(onClick = onStartClick) {
-            Text("Start Session")
+        {
+            Text(
+                text = "Gas",
+                style = MaterialTheme.typography.headlineLarge
+            )
+            Text(
+                text = "Start Run",
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Button(onClick = onStartClick) {
+                Text("Start Session")
+            }
+            Button(onClick = onSettingsClick) {
+                Text("Settings")
+            }
         }
-    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
     GasTheme {
-        HomeScreen(onStartClick = { })
+        HomeScreen(
+            onStartClick = { },
+            onSettingsClick = { }
+        )
     }
 }
