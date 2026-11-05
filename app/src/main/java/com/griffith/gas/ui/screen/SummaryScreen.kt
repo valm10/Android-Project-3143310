@@ -1,5 +1,6 @@
 package com.griffith.gas.ui.screen
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
@@ -44,6 +46,8 @@ fun SummaryScreen(
     val mins = duration / 60
     val secs = duration % 60
     val durationString = "%02d:%02d".format(mins, secs)
+    val context = LocalContext.current
+    val message = "Your session was UPCOMING..."
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,10 +78,25 @@ fun SummaryScreen(
         ) {
             Text(text = "Speed Graph Coming soon")
         }
+        //Share button, intent to share data with other apps
+        Button(
+            onClick = {
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, message)
+                }
+                context.startActivity(Intent.createChooser(share, "Share to"))
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        {
+            Text("Share")
+        }
         Button(
             onClick = onBackClick,
             modifier = Modifier.fillMaxWidth()
-        ) {
+        )
+        {
             Text("Back Home")
         }
     }

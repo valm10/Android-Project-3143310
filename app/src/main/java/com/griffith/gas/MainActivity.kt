@@ -16,16 +16,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GasTheme {
-                //HomeScreen()
-                //LiveSessionScreen()
-//                SummaryScreen(
-//                    peakSpeed = "45 km/h",
-//                    distance = "100 m",
-//                    sprints = 6,
-//                    fatiguePoint = "100",
-//                    duration = 754,
-//                    onBackClick = { }
-                //)
                 AppNavigation()
                 }
             }
