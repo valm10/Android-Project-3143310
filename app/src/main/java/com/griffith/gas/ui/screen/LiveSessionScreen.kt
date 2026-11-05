@@ -24,7 +24,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 //Shows timer, speed and distance with a pause/start and stop button
 @Composable
-fun LiveSessionScreen() {
+fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     var seconds by remember { mutableStateOf(0) }
     var running by remember { mutableStateOf(false) }
     //Time Formatting
@@ -46,8 +46,8 @@ fun LiveSessionScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
         Text(text = timeText, style = MaterialTheme.typography.displayLarge)
-        Text(text = "speed placeholder")
-        Text(text = "distance placeholder")
+        Text(text = "0 Km/h")
+        Text(text = "0 Km")
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -56,7 +56,7 @@ fun LiveSessionScreen() {
             }
             Button(onClick = {
                 running = false
-                seconds = 0
+                onFinish(seconds)
             }) {
                 Text("Stop")
             }
@@ -67,5 +67,5 @@ fun LiveSessionScreen() {
 @Preview(showBackground = true)
 @Composable
 fun LiveSessionScreenPreview() {
-    GasTheme { LiveSessionScreen() }
+    GasTheme { LiveSessionScreen(onFinish = { }) }
 }
