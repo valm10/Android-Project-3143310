@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
 
+//Display values with designed labels to user
 @Composable
 fun InfoRow(label: String, value: String) {
     Row(
@@ -30,6 +31,7 @@ fun InfoRow(label: String, value: String) {
     }
 }
 
+//Arrange data and display in a column
 @Composable
 fun SummaryScreen(
     peakSpeed: String,
