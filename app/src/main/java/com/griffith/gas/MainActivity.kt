@@ -21,7 +21,9 @@ class MainActivity : ComponentActivity() {
                     peakSpeed = "45 km/h",
                     distance = "100 m",
                     sprints = 6,
-                    fatiguePoint = "100"
+                    fatiguePoint = "100",
+                    duration = 754,
+                    onBackClick = { }
                 )
                 }
             }

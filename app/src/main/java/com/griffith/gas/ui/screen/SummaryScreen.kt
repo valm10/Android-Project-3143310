@@ -36,14 +36,22 @@ fun SummaryScreen(
     distance: String,
     sprints: Int,
     fatiguePoint: String,
+    duration: Int,
+    onBackClick: () -> Unit
 ) {
+    val mins = duration / 60
+    val secs = duration % 60
+    val durationString = "%02d:%02d".format(mins, secs)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(text = "Summary", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
+        Text(
+            text = "Summary", style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -53,6 +61,7 @@ fun SummaryScreen(
                 InfoRow(label = "Distance", value = distance)
                 InfoRow(label = "Sprints", value = "$sprints")
                 InfoRow(label = "Fatigue", value = fatiguePoint)
+                InfoRow(label = "Duration", value = durationString)
             }
         }
         Box(
@@ -64,13 +73,15 @@ fun SummaryScreen(
             Text(text = "Speed Graph Coming soon")
         }
         Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { }) {
+            onClick = onBackClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("Back Home")
         }
     }
 }
 
+//App Preview
 @Composable
 @Preview(showBackground = true)
 fun SummaryScreenPreview() {
@@ -79,7 +90,9 @@ fun SummaryScreenPreview() {
             peakSpeed = "100 km/h",
             distance = "100 m",
             sprints = 3,
-            fatiguePoint = "100"
+            fatiguePoint = "10:30",
+            duration = 754,
+            onBackClick = { }
         )
     }
 }
