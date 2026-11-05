@@ -26,23 +26,23 @@ fun HomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+    )
+    {
+        Text(
+            text = "Gas",
+            style = MaterialTheme.typography.headlineLarge
         )
-        {
-            Text(
-                text = "Gas",
-                style = MaterialTheme.typography.headlineLarge
-            )
-            Text(
-                text = "Start Run",
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Button(onClick = onStartClick) {
-                Text("Start Session")
-            }
-            Button(onClick = onSettingsClick) {
-                Text("Settings")
-            }
+        Text(
+            text = "Start Run",
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Button(onClick = onStartClick) {
+            Text("Start Session")
         }
+        Button(onClick = onSettingsClick) {
+            Text("Settings")
+        }
+    }
 }
 
 @Preview(showBackground = true)

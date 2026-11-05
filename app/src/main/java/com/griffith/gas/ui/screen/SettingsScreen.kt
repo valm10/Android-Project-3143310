@@ -22,7 +22,9 @@ import com.griffith.gas.ui.theme.GasTheme
 
 @Composable
 fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
-    var mileSwitch by remember { mutableStateOf(false) }
+    var useMiles by remember { mutableStateOf(false) }
+    val shownValue = if (useMiles) threshold / 1.609 else threshold.toDouble()
+    val unit = if (useMiles) "mph" else "km/h"
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -30,7 +32,7 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(text = "Settings", style = MaterialTheme.typography.headlineLarge)
-        InfoRow(label = "Change Metrics", value = "$threshold km/h")
+        InfoRow(label = "Change Metrics", value = "${"%.1f".format(shownValue)} $unit")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -38,7 +40,10 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(text = "Use Miles")
-            Switch(checked = mileSwitch, onCheckedChange = { mileSwitch = it })
+            Switch(
+                checked = useMiles,
+                onCheckedChange = { useMiles = it }
+            )
         }
         Button(
             onClick = onCloseClick,
@@ -53,6 +58,6 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
 @Composable
 fun SettingsScreenPreview() {
     GasTheme() {
-        SettingsScreen(threshold = 100, onCloseClick = {})
+        SettingsScreen(threshold = 20, onCloseClick = {})
     }
 }

@@ -6,9 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.griffith.gas.ui.screen.AppNavigation
 import com.griffith.gas.ui.theme.GasTheme
-import com.griffith.gas.ui.screen.HomeScreen
-import com.griffith.gas.ui.screen.LiveSessionScreen
-import com.griffith.gas.ui.screen.SummaryScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,8 +13,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GasTheme {
+                //Navigation scheme for the app with a theme
                 AppNavigation()
-                }
             }
         }
     }
+}
