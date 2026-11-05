@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.griffith.gas.ui.screen.AppNavigation
 import com.griffith.gas.ui.theme.GasTheme
 import com.griffith.gas.ui.screen.HomeScreen
 import com.griffith.gas.ui.screen.LiveSessionScreen
@@ -17,14 +18,15 @@ class MainActivity : ComponentActivity() {
             GasTheme {
                 //HomeScreen()
                 //LiveSessionScreen()
-                SummaryScreen(
-                    peakSpeed = "45 km/h",
-                    distance = "100 m",
-                    sprints = 6,
-                    fatiguePoint = "100",
-                    duration = 754,
-                    onBackClick = { }
-                )
+//                SummaryScreen(
+//                    peakSpeed = "45 km/h",
+//                    distance = "100 m",
+//                    sprints = 6,
+//                    fatiguePoint = "100",
+//                    duration = 754,
+//                    onBackClick = { }
+                //)
+                AppNavigation()
                 }
             }
         }
