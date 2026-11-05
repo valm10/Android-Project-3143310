@@ -19,7 +19,11 @@ fun AppNavigation() {
         composable("home") {
             HomeScreen(
                 onStartClick = { navControl.navigate("liveSession") },
-                onSettingsClick = { Intent(context, SettingsActivity::class.java) }
+                onSettingsClick = {
+                    val i = Intent(context, SettingsActivity::class.java)
+                    i.putExtra("threshold", 20)
+                    context.startActivity(i)
+                }
             )
         }
         //Navigation button carries value to next screen
