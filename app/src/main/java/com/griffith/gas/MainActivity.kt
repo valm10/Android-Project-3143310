@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import com.griffith.gas.ui.screen.AppNavigation
 import com.griffith.gas.ui.theme.GasTheme
 
+//App Main Activity
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

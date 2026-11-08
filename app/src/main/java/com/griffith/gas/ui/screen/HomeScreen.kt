@@ -45,6 +45,7 @@ fun HomeScreen(
         }
     }
 }
+
 //Home Screen Preview
 @Preview(showBackground = true)
 @Composable

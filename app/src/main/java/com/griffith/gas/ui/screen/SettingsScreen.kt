@@ -54,6 +54,7 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
         }
     }
 }
+
 //Preview of settings
 @Preview(showBackground = true)
 @Composable

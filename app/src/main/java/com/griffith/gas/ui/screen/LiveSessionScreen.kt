@@ -64,6 +64,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         }
     }
 }
+
 //Preview of LiveSessionScreen
 @Preview(showBackground = true)
 @Composable
