@@ -1,4 +1,4 @@
-package com.griffith.gas.ui.theme
+tpackage com.griffith.gas.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

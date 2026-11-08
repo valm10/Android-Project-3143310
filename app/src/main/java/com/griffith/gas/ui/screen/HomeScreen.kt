@@ -28,6 +28,7 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     )
     {
+        //App title, include logo in future COMING...
         Text(
             text = "Gas",
             style = MaterialTheme.typography.headlineLarge
@@ -44,7 +45,7 @@ fun HomeScreen(
         }
     }
 }
-
+//Home Screen Preview
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {

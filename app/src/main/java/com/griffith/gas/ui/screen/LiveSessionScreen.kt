@@ -51,6 +51,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            //Start and Stop Buttons
             Button(onClick = { running = !running }) {
                 Text(if (running) "Pause" else "Start")
             }
@@ -63,7 +64,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         }
     }
 }
-
+//Preview of LiveSessionScreen
 @Preview(showBackground = true)
 @Composable
 fun LiveSessionScreenPreview() {

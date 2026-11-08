@@ -63,6 +63,7 @@ fun SummaryScreen(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                //placeholders
                 InfoRow(label = "Peak", value = peakSpeed)
                 InfoRow(label = "Distance", value = distance)
                 InfoRow(label = "Sprints", value = "$sprints")
@@ -85,7 +86,7 @@ fun SummaryScreen(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, message)
                 }
-                context.startActivity(Intent.createChooser(share, "Share to"))
+                context.startActivity(Intent.createChooser(share, "Share with"))
             },
             modifier = Modifier.fillMaxWidth()
         )
@@ -102,7 +103,7 @@ fun SummaryScreen(
     }
 }
 
-//App Preview
+//Preview of Summary
 @Composable
 @Preview(showBackground = true)
 fun SummaryScreenPreview() {

@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
 
+//Settings function calculating miles and km/h
 @Composable
 fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
     var useMiles by remember { mutableStateOf(false) }
@@ -53,7 +54,7 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
         }
     }
 }
-
+//Preview of settings
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
