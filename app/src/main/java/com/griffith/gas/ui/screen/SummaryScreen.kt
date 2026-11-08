@@ -47,7 +47,7 @@ fun SummaryScreen(
     val secs = duration % 60
     val durationString = "%02d:%02d".format(mins, secs)
     val context = LocalContext.current
-    val message = "Your session was UPCOMING..."
+    val message = "Share the following data with your friends."
     Column(
         modifier = Modifier
             .fillMaxSize()
