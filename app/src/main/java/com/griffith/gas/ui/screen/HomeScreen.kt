@@ -1,10 +1,13 @@
 package com.griffith.gas.ui.screen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.R
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -12,10 +15,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
 import com.griffith.gas.ui.theme.GasTheme
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.res.painterResource
+import com.griffith.gas.R
 
 //Home Screen function with a column layout and two buttons
 @Composable
@@ -27,26 +34,32 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     )
     {
-        //App title, include logo in future COMING...
-        Icon(
-            //App Logo
-        )
+        //App title, Subtitle, Buttons and Logos
         Text(
             text = "Gas",
             style = MaterialTheme.typography.headlineLarge
         )
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            contentDescription = "Gas Logo",
+            modifier = Modifier.size(120.dp)
+        )
         Text(
-            text = "Start Run",
-            style = MaterialTheme.typography.headlineMedium,
+            text = "Control your fuel",
+            style = MaterialTheme.typography.headlineSmall,
         )
         Button(onClick = onStartClick) {
+            Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play button")
+            Spacer(modifier = Modifier.width(8.dp))
             Text("Start Session")
         }
         Button(onClick = onSettingsClick) {
+            Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings icon")
+            Spacer(modifier = Modifier.width(8.dp))
             Text("Settings")
         }
     }
