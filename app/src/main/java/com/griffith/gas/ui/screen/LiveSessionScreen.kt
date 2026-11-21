@@ -3,10 +3,16 @@ package com.griffith.gas.ui.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,12 +60,20 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         ) {
             //Start and Stop Buttons
             Button(onClick = { running = !running }) {
+                if (running) {
+                    Icon(imageVector = Icons.Default.Pause, contentDescription = "Stop icon")
+                } else {
+                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play icon")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(if (running) "Pause" else "Start")
             }
             Button(onClick = {
                 running = false
                 onFinish(seconds)
             }) {
+                Icon(imageVector = Icons.Default.Stop, contentDescription = "Stop icon")
+                Spacer(modifier = Modifier.width(8.dp))
                 Text("Stop")
             }
         }
