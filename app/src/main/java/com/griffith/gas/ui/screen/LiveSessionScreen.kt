@@ -1,11 +1,13 @@
 package com.griffith.gas.ui.screen
 
+import android.R.attr.onClick
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -26,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
@@ -45,7 +46,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     var showStopDialog by remember { mutableStateOf(false) }
     val statusColor by animateColorAsState(
         targetValue = when {
-                showStopDialog -> Color.Red
+                showStopDialog -> MaterialTheme.colorScheme.error
                 running -> MaterialTheme.colorScheme.primary
                 seconds > 0 -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.onBackground
@@ -70,10 +71,13 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         Text(text = "0 Km/h")
         Text(text = "0 Km")
         Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             //Start and Stop Buttons
-            Button(onClick = { running = !running }) {
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = { running = !running }) {
                 if (running) {
                     Icon(imageVector = Icons.Default.Pause, contentDescription = "Pause icon")
                 } else {
@@ -82,7 +86,9 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(if (running) "Pause" else "Start")
             }
-            Button(onClick = {
+            Button(
+                modifier = Modifier.weight(1f),
+                onClick = {
                 running = false
                 showStopDialog = true
             }) {
