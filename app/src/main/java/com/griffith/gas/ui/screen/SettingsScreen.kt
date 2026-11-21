@@ -3,10 +3,16 @@ package com.griffith.gas.ui.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -59,6 +65,8 @@ fun SettingsScreen(threshold: Int, onCloseClick: () -> Unit) {
             onClick = onCloseClick,
             modifier = Modifier.fillMaxWidth()
         ) {
+            Icon(imageVector = Icons.Default.Close, contentDescription = "Share icon")
+            Spacer(modifier = Modifier.width(8.dp))
             Text("Close")
         }
     }
