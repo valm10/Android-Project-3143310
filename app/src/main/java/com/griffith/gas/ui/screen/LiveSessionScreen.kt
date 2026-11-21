@@ -1,6 +1,5 @@
 package com.griffith.gas.ui.screen
 
-import android.R.attr.label
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,10 +12,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,8 +42,10 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     val minutes = seconds / 60
     val secs = seconds % 60
     val timeText = "%02d:%02d".format(minutes, secs)
+    var showStopDialog by remember { mutableStateOf(false) }
     val statusColor by animateColorAsState(
         targetValue = when {
+                showStopDialog -> Color.Red
                 running -> MaterialTheme.colorScheme.primary
                 seconds > 0 -> MaterialTheme.colorScheme.tertiary
                 else -> MaterialTheme.colorScheme.onBackground
@@ -81,12 +84,40 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
             }
             Button(onClick = {
                 running = false
-                onFinish(seconds)
+                showStopDialog = true
             }) {
                 Icon(imageVector = Icons.Default.Stop, contentDescription = "Stop icon")
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Stop")
             }
+        }
+        if (showStopDialog) {
+            AlertDialog(
+                onDismissRequest = { showStopDialog = false },
+                title = {
+                    Text(text = "Stop Session")
+                },
+                text = {
+                    Text(text = "End session?")
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showStopDialog = false
+                            onFinish(seconds)
+                        }
+                    ) {
+                        Text(text = "End")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { showStopDialog = false }
+                    ) {
+                        Text(text = "Cancel")
+                    }
+                }
+            )
         }
     }
 }
