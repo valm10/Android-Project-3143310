@@ -1,6 +1,5 @@
 package com.griffith.gas.ui.screen
 
-import android.R.attr.onClick
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,10 +45,10 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     var showStopDialog by remember { mutableStateOf(false) }
     val statusColor by animateColorAsState(
         targetValue = when {
-                showStopDialog -> MaterialTheme.colorScheme.error
-                running -> MaterialTheme.colorScheme.primary
-                seconds > 0 -> MaterialTheme.colorScheme.tertiary
-                else -> MaterialTheme.colorScheme.onBackground
+            showStopDialog -> MaterialTheme.colorScheme.error
+            running -> MaterialTheme.colorScheme.primary
+            seconds > 0 -> MaterialTheme.colorScheme.tertiary
+            else -> MaterialTheme.colorScheme.onBackground
         },
         label = "status colour"
     )
@@ -89,9 +88,9 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
             Button(
                 modifier = Modifier.weight(1f),
                 onClick = {
-                running = false
-                showStopDialog = true
-            }) {
+                    running = false
+                    showStopDialog = true
+                }) {
                 Icon(imageVector = Icons.Default.Stop, contentDescription = "Stop icon")
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Stop")
