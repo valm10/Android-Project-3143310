@@ -1,8 +1,11 @@
 package com.griffith.gas.ui.screen
 
+import android.R.attr.text
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.content.Intent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -55,6 +56,8 @@ fun SummaryScreen(
     sprints: Int,
     fatiguePoint: String,
     duration: Int,
+    average: Int,
+    steps: Int,
     onBackClick: () -> Unit
 ) {
     val mins = duration / 60
@@ -63,6 +66,7 @@ fun SummaryScreen(
     val context = LocalContext.current
     val message = "Share the following data with your friends."
     var showConfirm by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -73,7 +77,11 @@ fun SummaryScreen(
             text = "Summary", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.
+            fillMaxWidth()
+            .clickable { expanded = !expanded }
+            .animateContentSize()
+            ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -84,6 +92,16 @@ fun SummaryScreen(
                 InfoRow(label = "Sprints", value = "$sprints")
                 InfoRow(label = "Fatigue", value = fatiguePoint)
                 InfoRow(label = "Duration", value = durationString)
+                InfoRow(label = "Average Speed", value = "$average km/h")
+                if (expanded) {
+                    //placeholders
+                    Text( style = MaterialTheme.typography.labelSmall,
+                        text = "Tap to close it")
+                    InfoRow(label = "Steps", value = "$steps")
+                } else {
+                    Text( style = MaterialTheme.typography.labelSmall,
+                        text = "Tap for details")
+                }
             }
         }
         Box(
@@ -114,7 +132,7 @@ fun SummaryScreen(
             onClick = { showConfirm = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(imageVector = Icons.Default.Home, contentDescription = "Share icon")
+            Icon(imageVector = Icons.Default.Home, contentDescription = "Home Button")
             Spacer(modifier = Modifier.width(8.dp))
             Text("Back Home")
         }
@@ -160,6 +178,8 @@ fun SummaryScreenPreview() {
             sprints = 3,
             fatiguePoint = "10:30",
             duration = 754,
+            average = 10,
+            steps = 100,
             onBackClick = { }
         )
     }

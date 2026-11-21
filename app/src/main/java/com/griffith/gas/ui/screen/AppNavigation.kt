@@ -46,6 +46,8 @@ fun AppNavigation() {
                 sprints = 6,
                 fatiguePoint = "12:30",
                 duration = seconds,
+                average = 10,
+                steps = 1000,
                 onBackClick = { navControl.popBackStack() })
         }
     }
