@@ -20,6 +20,7 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = pitchText,
     surface = surfaceCard,
     onSurface = pitchText,
+    tertiary = pitchAmber
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -29,6 +30,7 @@ private val LightColorScheme = lightColorScheme(
     onBackground = pitchText,
     surface = surfaceCard,
     onSurface = pitchText,
+    tertiary = pitchAmber
 )
 
 @Composable

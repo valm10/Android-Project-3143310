@@ -1,5 +1,7 @@
 package com.griffith.gas.ui.screen
 
+import android.R.attr.label
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
@@ -38,6 +41,14 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     val minutes = seconds / 60
     val secs = seconds % 60
     val timeText = "%02d:%02d".format(minutes, secs)
+    val statusColor by animateColorAsState(
+        targetValue = when {
+                running -> MaterialTheme.colorScheme.primary
+                seconds > 0 -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.onBackground
+        },
+        label = "status colour"
+    )
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
@@ -52,7 +63,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
-        Text(text = timeText, style = MaterialTheme.typography.displayLarge)
+        Text(text = timeText, color = statusColor, style = MaterialTheme.typography.displayLarge)
         Text(text = "0 Km/h")
         Text(text = "0 Km")
         Row(
@@ -61,7 +72,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
             //Start and Stop Buttons
             Button(onClick = { running = !running }) {
                 if (running) {
-                    Icon(imageVector = Icons.Default.Pause, contentDescription = "Stop icon")
+                    Icon(imageVector = Icons.Default.Pause, contentDescription = "Pause icon")
                 } else {
                     Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play icon")
                 }
