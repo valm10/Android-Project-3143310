@@ -1,6 +1,8 @@
 package com.griffith.gas.ui.screen
 
+import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -23,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,11 +37,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
-import android.Manifest
 import kotlin.time.Duration.Companion.milliseconds
+
 
 //Shows timer, speed and distance with a pause/start and stop button
 @Composable
@@ -64,13 +71,33 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     // Location updates
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
     // Ask for permission
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        granted -> if (granted) {
-            running = true
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                running = true
+            }
         }
-    }
     // Hold the speed in metres per second.
     var speedMs by remember { mutableStateOf(0f) }
+    // Location updates callback
+    DisposableEffect(running) {
+        // Stores the speed of the latest location, or 0 if there is none.
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                speedMs = result.lastLocation?.speed ?: 0f
+            }
+        }
+        // Start location updates
+        if (running) {
+            val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L).build()
+            client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+        }
+        // Stop location updates
+        onDispose {
+            client.removeLocationUpdates(callback)
+            speedMs = 0f
+        }
+    }
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
@@ -86,7 +113,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
         Text(text = timeText, color = statusColor, style = MaterialTheme.typography.displayLarge)
-        Text(text = "0 Km/h")
+        Text(text = "%.1f km/h".format(speedMs * 3.6f))
         Text(text = "0 Km")
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -97,7 +124,8 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
                 modifier = Modifier.weight(1f),
                 onClick = {
                     val hasPermission = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        context, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
                     if (running) {
                         // pause timer
                         running = false
