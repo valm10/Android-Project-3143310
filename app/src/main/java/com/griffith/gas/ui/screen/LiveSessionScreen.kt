@@ -1,5 +1,8 @@
 package com.griffith.gas.ui.screen
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,10 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationServices
 import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
+import android.Manifest
 import kotlin.time.Duration.Companion.milliseconds
 
 //Shows timer, speed and distance with a pause/start and stop button
@@ -52,6 +59,18 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         },
         label = "status colour"
     )
+    // GPS implementation
+    val context = LocalContext.current
+    // Location updates
+    val client = remember { LocationServices.getFusedLocationProviderClient(context) }
+    // Ask for permission
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        granted -> if (granted) {
+            running = true
+        }
+    }
+    // Hold the speed in metres per second.
+    var speedMs by remember { mutableStateOf(0f) }
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
@@ -76,7 +95,20 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
             //Start and Stop Buttons
             Button(
                 modifier = Modifier.weight(1f),
-                onClick = { running = !running }) {
+                onClick = {
+                    val hasPermission = ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    if (running) {
+                        // pause timer
+                        running = false
+                    } else if (hasPermission) {
+                        // has permission so start
+                        running = true
+                    } else {
+                        // ask for permission for location
+                        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    }
+                }) {
                 if (running) {
                     Icon(imageVector = Icons.Default.Pause, contentDescription = "Pause icon")
                 } else {
