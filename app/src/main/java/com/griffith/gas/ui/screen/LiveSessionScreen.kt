@@ -45,6 +45,7 @@ import com.google.android.gms.location.Priority
 import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import  android.location.Location
 
 
 //Shows timer, speed and distance with a pause/start and stop button
@@ -79,12 +80,25 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
         }
     // Hold the speed in metres per second.
     var speedMs by remember { mutableStateOf(0f) }
+    var distanceM by remember { mutableStateOf(0f) }
+    var peakMs by remember { mutableStateOf(0f) }
+
     // Location updates callback
     DisposableEffect(running) {
-        // Stores the speed of the latest location, or 0 if there is none.
+        var previous:Location? = null
+        // Stores speed, peak and distance from each accurate location.
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
-                speedMs = result.lastLocation?.speed ?: 0f
+                val latest = result.lastLocation ?: return
+                if (latest.accuracy > 20f) {
+                    return
+                }
+                speedMs = latest.speed
+                if (latest.speed > peakMs) {
+                    peakMs = latest.speed
+                }
+                previous?.let { distanceM += it.distanceTo(latest) }
+                previous = latest
             }
         }
         // Start location updates
@@ -114,7 +128,8 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
     ) {
         Text(text = timeText, color = statusColor, style = MaterialTheme.typography.displayLarge)
         Text(text = "%.1f km/h".format(speedMs * 3.6f))
-        Text(text = "0 Km")
+        Text(text = "%.2f km".format(distanceM / 1000f))
+        Text(text = "Peak Speed: %.1f km/h".format(peakMs * 3.6f))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
