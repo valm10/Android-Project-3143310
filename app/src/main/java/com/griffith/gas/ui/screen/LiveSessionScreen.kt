@@ -2,6 +2,7 @@ package com.griffith.gas.ui.screen
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,12 +46,11 @@ import com.google.android.gms.location.Priority
 import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
-import  android.location.Location
 
 
 //Shows timer, speed and distance with a pause/start and stop button
 @Composable
-fun LiveSessionScreen(onFinish: (Int) -> Unit) {
+fun LiveSessionScreen(onFinish: (Int, Float, Float) -> Unit) {
     var seconds by remember { mutableStateOf(0) }
     var running by remember { mutableStateOf(false) }
     //Time Formatting
@@ -85,7 +85,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
 
     // Location updates callback
     DisposableEffect(running) {
-        var previous:Location? = null
+        var previous: Location? = null
         // Stores speed, peak and distance from each accurate location.
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
@@ -184,7 +184,7 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
                     TextButton(
                         onClick = {
                             showStopDialog = false
-                            onFinish(seconds)
+                            onFinish(seconds, distanceM, peakMs)
                         }
                     ) {
                         Text(text = "End")
@@ -206,5 +206,5 @@ fun LiveSessionScreen(onFinish: (Int) -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun LiveSessionScreenPreview() {
-    GasTheme { LiveSessionScreen(onFinish = { }) }
+    GasTheme { LiveSessionScreen(onFinish = { _, _, _ -> }) }
 }

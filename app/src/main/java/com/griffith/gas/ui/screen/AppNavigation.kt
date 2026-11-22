@@ -28,21 +28,27 @@ fun AppNavigation() {
         }
         //Navigation button carries value to next screen
         composable("liveSession") {
-            LiveSessionScreen(onFinish = { seconds ->
-                navControl.navigate("summary/$seconds") {
+            LiveSessionScreen(onFinish = { seconds, distance, peak ->
+                navControl.navigate("summary/$seconds/$distance/$peak") {
                     popUpTo("liveSession") { inclusive = true }
                 }
             })
         }
         //Receives value from previous screen
         composable(
-            route = "summary/{seconds}",
-            arguments = listOf(navArgument("seconds") { type = NavType.IntType })
+            route = "summary/{seconds}/{distance}/{peak}",
+            arguments = listOf(
+                navArgument("seconds") { type = NavType.IntType },
+                navArgument("distance") { type = NavType.FloatType },
+                navArgument("peak") { type = NavType.FloatType }
+            )
         ) { entry ->
             val seconds = entry.arguments?.getInt("seconds") ?: 0
+            val distance = entry.arguments?.getFloat("distance") ?: 0f
+            val peak = entry.arguments?.getFloat("peak") ?: 0f
             SummaryScreen(
-                peakSpeed = "24 km/h",
-                distance = "100 m",
+                peakSpeed = "%.1f km/h".format(peak * 3.6f),
+                distance = "%.1f km/h".format(distance / 1000),
                 sprints = 6,
                 fatiguePoint = "12:30",
                 duration = seconds,
