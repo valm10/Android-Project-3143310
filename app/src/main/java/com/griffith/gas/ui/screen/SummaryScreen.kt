@@ -33,11 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.griffith.gas.ui.theme.GasTheme
 
-// Sample data class
-val sessionViewModel: SessionViewModel = viewModel()
 //Display values with designed labels to user
 @Composable
 fun InfoRow(label: String, value: String) {
@@ -58,7 +55,7 @@ fun SummaryScreen(
     sprints: Int,
     fatiguePoint: String,
     duration: Int,
-    average: Int,
+    average: String,
     steps: Int,
     sprintLog: Int,
     highSpeedRunning: Int,
@@ -96,7 +93,7 @@ fun SummaryScreen(
                 InfoRow(label = "Distance", value = distance)
                 InfoRow(label = "Duration", value = durationString)
                 InfoRow(label = "Peak", value = peakSpeed)
-                InfoRow(label = "Average Speed", value = "$average")
+                InfoRow(label = "Average Speed", value = average)
                 InfoRow(label = "Sprints", value = "$sprints")
                 InfoRow(label = "Steps", value = "$steps")
                 InfoRow(label = "High Speed Distance", value = "$highSpeedRunning")
@@ -188,7 +185,7 @@ fun SummaryScreenPreview() {
             sprints = 0,
             fatiguePoint = "00",
             duration = 0,
-            average = 0,
+            average = "0 km/h",
             steps = 0,
             sprintLog = 0,
             highSpeedRunning = 0,

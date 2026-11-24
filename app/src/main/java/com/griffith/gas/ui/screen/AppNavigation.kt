@@ -37,7 +37,7 @@ fun AppNavigation() {
                 }
             })
         }
-        //Receives value from previous screen
+        //Receives value from previous screen (Raw Data)
         composable(
             route = "summary/{seconds}/{distance}/{peak}",
             arguments = listOf(
@@ -46,16 +46,19 @@ fun AppNavigation() {
                 navArgument("peak") { type = NavType.FloatType }
             )
         ) { entry ->
+            // Calculate Metrics
             val seconds = entry.arguments?.getInt("seconds") ?: 0
             val distance = entry.arguments?.getFloat("distance") ?: 0f
             val peak = entry.arguments?.getFloat("peak") ?: 0f
+            val averageKmh = if (seconds > 0) distance / seconds * 3.6f else 0f
+            // Display Metrics
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
                 distance = "%.2f km".format(distance / 1000),
                 sprints = 0,
                 fatiguePoint = "00",
                 duration = seconds,
-                average = 0,
+                average = "%.1f km/h".format(averageKmh),
                 steps = 0,
                 sprintLog = 0,
                 highSpeedRunning = 0,
