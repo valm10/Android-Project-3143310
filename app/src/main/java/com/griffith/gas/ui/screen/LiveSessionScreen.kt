@@ -52,6 +52,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun LiveSessionScreen(sessionViewModel: SessionViewModel,
                       onFinish: (Int, Float, Float) -> Unit) {
+    // Reset view model on start
+    LaunchedEffect(Unit) { sessionViewModel.reset() }
     var seconds by remember { mutableStateOf(0) }
     var running by remember { mutableStateOf(false) }
     //Time Formatting
@@ -118,6 +120,8 @@ fun LiveSessionScreen(sessionViewModel: SessionViewModel,
         while (running) {
             delay(1000.milliseconds)
             seconds++
+            // Add sample to view model
+            sessionViewModel.addSample(Sample(seconds, speedMs, distanceM))
         }
     }
     Column(

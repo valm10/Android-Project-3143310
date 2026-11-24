@@ -3,7 +3,7 @@ package com.griffith.gas.ui.screen
 import androidx.lifecycle.ViewModel
 
 // Sample data class
-data class Sample(val second: Int, val speedMs: Float, val distanceMetres: Float)
+data class Sample(val second: Int, val speedMs: Float, val totalDistanceM: Float)
 
 class SessionViewModel : ViewModel() {
     val samples = mutableListOf<Sample>()
