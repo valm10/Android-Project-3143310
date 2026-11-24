@@ -49,11 +49,15 @@ fun AppNavigation() {
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
                 distance = "%.1f km/h".format(distance / 1000),
-                sprints = 6,
-                fatiguePoint = "12:30",
+                sprints = 0,
+                fatiguePoint = "00",
                 duration = seconds,
-                average = 10,
-                steps = 1000,
+                average = 0,
+                steps = 0,
+                sprintLog = 0,
+                highSpeedRunning = 0,
+                changeOfDirection = 0,
+                playerLoad = 0,
                 onBackClick = { navControl.popBackStack() })
         }
     }

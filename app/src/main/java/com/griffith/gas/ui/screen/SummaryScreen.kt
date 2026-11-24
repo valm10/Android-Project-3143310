@@ -1,6 +1,5 @@
 package com.griffith.gas.ui.screen
 
-import android.R.attr.text
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.content.Intent
@@ -58,6 +57,10 @@ fun SummaryScreen(
     duration: Int,
     average: Int,
     steps: Int,
+    sprintLog: Int,
+    highSpeedRunning: Int,
+    changeOfDirection: Int,
+    playerLoad: Int,
     onBackClick: () -> Unit
 ) {
     val mins = duration / 60
@@ -87,17 +90,21 @@ fun SummaryScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 //placeholders
-                InfoRow(label = "Peak", value = peakSpeed)
                 InfoRow(label = "Distance", value = distance)
-                InfoRow(label = "Sprints", value = "$sprints")
-                InfoRow(label = "Fatigue", value = fatiguePoint)
                 InfoRow(label = "Duration", value = durationString)
-                InfoRow(label = "Average Speed", value = "$average km/h")
+                InfoRow(label = "Peak", value = peakSpeed)
+                InfoRow(label = "Average Speed", value = "$average")
+                InfoRow(label = "Sprints", value = "$sprints")
+                InfoRow(label = "Steps", value = "$steps")
+                InfoRow(label = "High Speed Distance", value = "$highSpeedRunning")
                 if (expanded) {
                     //placeholders
                     Text( style = MaterialTheme.typography.labelSmall,
                         text = "Tap to close it")
-                    InfoRow(label = "Steps", value = "$steps")
+                    InfoRow(label = "Fatigue", value = fatiguePoint)
+                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
+                    InfoRow(label = "Player Load", value = "$playerLoad")
+                    InfoRow(label = "Sprint Log", value = "$sprintLog")
                 } else {
                     Text( style = MaterialTheme.typography.labelSmall,
                         text = "Tap for details")
@@ -173,13 +180,17 @@ fun SummaryScreen(
 fun SummaryScreenPreview() {
     GasTheme {
         SummaryScreen(
-            peakSpeed = "100 km/h",
-            distance = "100 m",
-            sprints = 3,
-            fatiguePoint = "10:30",
-            duration = 754,
-            average = 10,
-            steps = 100,
+            peakSpeed = "0 km/h",
+            distance = "0 m",
+            sprints = 0,
+            fatiguePoint = "00",
+            duration = 0,
+            average = 0,
+            steps = 0,
+            sprintLog = 0,
+            highSpeedRunning = 0,
+            changeOfDirection = 0,
+            playerLoad = 0,
             onBackClick = { }
         )
     }
