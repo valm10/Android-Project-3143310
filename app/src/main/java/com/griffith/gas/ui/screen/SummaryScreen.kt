@@ -33,8 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.griffith.gas.ui.theme.GasTheme
 
+// Sample data class
+val sessionViewModel: SessionViewModel = viewModel()
 //Display values with designed labels to user
 @Composable
 fun InfoRow(label: String, value: String) {

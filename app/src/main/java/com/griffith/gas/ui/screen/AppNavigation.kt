@@ -3,6 +3,7 @@ package com.griffith.gas.ui.screen
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +15,7 @@ import com.griffith.gas.SettingsActivity
 fun AppNavigation() {
     val context = LocalContext.current
     val navControl = rememberNavController()
+    val sessionViewModel: SessionViewModel = viewModel()
     NavHost(navController = navControl, startDestination = "home") {
         //Navigation button
         composable("home") {
@@ -28,7 +30,8 @@ fun AppNavigation() {
         }
         //Navigation button carries value to next screen
         composable("liveSession") {
-            LiveSessionScreen(onFinish = { seconds, distance, peak ->
+            LiveSessionScreen(sessionViewModel = sessionViewModel,
+                onFinish = { seconds, distance, peak ->
                 navControl.navigate("summary/$seconds/$distance/$peak") {
                     popUpTo("liveSession") { inclusive = true }
                 }
@@ -48,7 +51,7 @@ fun AppNavigation() {
             val peak = entry.arguments?.getFloat("peak") ?: 0f
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
-                distance = "%.1f km/h".format(distance / 1000),
+                distance = "%.2f km".format(distance / 1000),
                 sprints = 0,
                 fatiguePoint = "00",
                 duration = seconds,
