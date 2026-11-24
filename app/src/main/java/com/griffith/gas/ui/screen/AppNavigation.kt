@@ -1,5 +1,6 @@
 package com.griffith.gas.ui.screen
 
+import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -21,9 +22,12 @@ fun AppNavigation() {
         composable("home") {
             HomeScreen(
                 onStartClick = { navControl.navigate("liveSession") },
+                // Settings button carries value to next screen (threshold)
                 onSettingsClick = {
+                    val prefs = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+                    val saved = prefs.getInt("threshold", 20)
                     val i = Intent(context, SettingsActivity::class.java)
-                    i.putExtra("threshold", 20)
+                    i.putExtra("threshold", saved)
                     context.startActivity(i)
                 }
             )

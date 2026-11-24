@@ -14,7 +14,12 @@ class SettingsActivity : ComponentActivity() {
         val threshold = intent.getIntExtra("threshold", 20)
         setContent {
             GasTheme {
-                SettingsScreen(threshold = threshold, onCloseClick = { finish() })
+                SettingsScreen(threshold = threshold, onCloseClick = { newThreshold ->
+                    // Saving Settings to Shared Preferences
+                    getSharedPreferences("gas_settings", MODE_PRIVATE).edit()
+                        .putInt("threshold", newThreshold).apply()
+                    finish()
+                })
             }
         }
     }
