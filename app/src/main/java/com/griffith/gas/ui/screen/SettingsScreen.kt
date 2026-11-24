@@ -62,7 +62,7 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
         }
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = {onCloseClick(sprintThreshold.toInt())}
+            onClick = { onCloseClick(sprintThreshold.toInt()) }
         ) {
             Icon(imageVector = Icons.Default.Close, contentDescription = "Close icon")
             Spacer(modifier = Modifier.width(8.dp))

@@ -1,7 +1,5 @@
 package com.griffith.gas.ui.screen
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import android.content.Intent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -26,8 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -67,7 +67,7 @@ fun SummaryScreen(
     val secs = duration % 60
     val durationString = "%02d:%02d".format(mins, secs)
     val context = LocalContext.current
-    val message = "Share the following data with your friends."
+    val message = "Share your session metrics"
     var showConfirm by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     Column(
@@ -80,11 +80,12 @@ fun SummaryScreen(
             text = "Summary", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        Card(modifier = Modifier.
-            fillMaxWidth()
-            .clickable { expanded = !expanded }
-            .animateContentSize()
-            ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .animateContentSize()
+        ) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -96,18 +97,22 @@ fun SummaryScreen(
                 InfoRow(label = "Average Speed", value = average)
                 InfoRow(label = "Sprints Count", value = "$sprints")
                 InfoRow(label = "Steps", value = "$steps")
-                InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
                 if (expanded) {
                     //placeholders
-                    Text( style = MaterialTheme.typography.labelSmall,
-                        text = "Tap to close it")
+                    Text(
+                        style = MaterialTheme.typography.labelSmall,
+                        text = "Tap to close it"
+                    )
                     InfoRow(label = "Fatigue", value = fatiguePoint)
+                    InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
                     InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
                     InfoRow(label = "Player Load", value = "$playerLoad")
                     InfoRow(label = "Sprint Log", value = "$sprintLog")
                 } else {
-                    Text( style = MaterialTheme.typography.labelSmall,
-                        text = "Tap for details")
+                    Text(
+                        style = MaterialTheme.typography.labelSmall,
+                        text = "Tap for details"
+                    )
                 }
             }
         }

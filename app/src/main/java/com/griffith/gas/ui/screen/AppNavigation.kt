@@ -34,12 +34,13 @@ fun AppNavigation() {
         }
         //Navigation button carries value to next screen
         composable("liveSession") {
-            LiveSessionScreen(sessionViewModel = sessionViewModel,
+            LiveSessionScreen(
+                sessionViewModel = sessionViewModel,
                 onFinish = { seconds, distance, peak ->
-                navControl.navigate("summary/$seconds/$distance/$peak") {
-                    popUpTo("liveSession") { inclusive = true }
-                }
-            })
+                    navControl.navigate("summary/$seconds/$distance/$peak") {
+                        popUpTo("liveSession") { inclusive = true }
+                    }
+                })
         }
         //Receives value from previous screen (Raw Data)
         composable(
@@ -56,20 +57,21 @@ fun AppNavigation() {
             val peak = entry.arguments?.getFloat("peak") ?: 0f
             val averageKmh = if (seconds > 0) distance / seconds * 3.6f else 0f
             // Values from Settings
-            val settingsValues = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
-            val limit = settingsValues.getInt("threshold", 20)
-            val highSpeedPerformance = highSpeedDistance(sessionViewModel.samples, limit)
+            val settingsData = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            val limit = settingsData.getInt("threshold", 20)
+            val highSpeedData = highSpeedDistance(sessionViewModel.samples, limit)
+            val sprintsData = countSprints(sessionViewModel.samples, limit)
             // Display Metrics
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
                 distance = "%.2f km".format(distance / 1000),
-                sprints = 0,
+                sprints = sprintsData,
                 fatiguePoint = "00",
                 duration = seconds,
                 average = "%.1f km/h".format(averageKmh),
                 steps = 0,
                 sprintLog = 0,
-                highSpeedRunning = "%.0f m".format(highSpeedPerformance),
+                highSpeedRunning = "%.0f m".format(highSpeedData),
                 changeOfDirection = 0,
                 playerLoad = 0,
                 onBackClick = { navControl.popBackStack() })

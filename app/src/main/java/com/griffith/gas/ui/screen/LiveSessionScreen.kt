@@ -50,8 +50,10 @@ import kotlin.time.Duration.Companion.milliseconds
 
 //Shows timer, speed and distance with a pause/start and stop button
 @Composable
-fun LiveSessionScreen(sessionViewModel: SessionViewModel,
-                      onFinish: (Int, Float, Float) -> Unit) {
+fun LiveSessionScreen(
+    sessionViewModel: SessionViewModel,
+    onFinish: (Int, Float, Float) -> Unit
+) {
     // Reset view model on start
     LaunchedEffect(Unit) { sessionViewModel.reset() }
     var seconds by remember { mutableStateOf(0) }
@@ -211,7 +213,9 @@ fun LiveSessionScreen(sessionViewModel: SessionViewModel,
 @Preview(showBackground = true)
 @Composable
 fun LiveSessionScreenPreview() {
-    GasTheme { LiveSessionScreen(
-        sessionViewModel = SessionViewModel(),
-        onFinish = { _, _, _ -> }) }
+    GasTheme {
+        LiveSessionScreen(
+            sessionViewModel = SessionViewModel(),
+            onFinish = { _, _, _ -> })
+    }
 }
