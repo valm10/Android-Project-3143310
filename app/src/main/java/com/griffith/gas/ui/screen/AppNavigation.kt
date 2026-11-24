@@ -55,6 +55,10 @@ fun AppNavigation() {
             val distance = entry.arguments?.getFloat("distance") ?: 0f
             val peak = entry.arguments?.getFloat("peak") ?: 0f
             val averageKmh = if (seconds > 0) distance / seconds * 3.6f else 0f
+            // Values from Settings
+            val settingsValues = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            val limit = settingsValues.getInt("threshold", 20)
+            val highSpeedPerformance = highSpeedDistance(sessionViewModel.samples, limit)
             // Display Metrics
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
@@ -65,7 +69,7 @@ fun AppNavigation() {
                 average = "%.1f km/h".format(averageKmh),
                 steps = 0,
                 sprintLog = 0,
-                highSpeedRunning = 0,
+                highSpeedRunning = "%.0f m".format(highSpeedPerformance),
                 changeOfDirection = 0,
                 playerLoad = 0,
                 onBackClick = { navControl.popBackStack() })

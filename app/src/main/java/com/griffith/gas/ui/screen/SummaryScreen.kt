@@ -58,7 +58,7 @@ fun SummaryScreen(
     average: String,
     steps: Int,
     sprintLog: Int,
-    highSpeedRunning: Int,
+    highSpeedRunning: String,
     changeOfDirection: Int,
     playerLoad: Int,
     onBackClick: () -> Unit
@@ -92,11 +92,11 @@ fun SummaryScreen(
                 //placeholders
                 InfoRow(label = "Distance", value = distance)
                 InfoRow(label = "Duration", value = durationString)
-                InfoRow(label = "Peak", value = peakSpeed)
+                InfoRow(label = "Peak Speed", value = peakSpeed)
                 InfoRow(label = "Average Speed", value = average)
-                InfoRow(label = "Sprints", value = "$sprints")
+                InfoRow(label = "Sprints Count", value = "$sprints")
                 InfoRow(label = "Steps", value = "$steps")
-                InfoRow(label = "High Speed Distance", value = "$highSpeedRunning")
+                InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
                 if (expanded) {
                     //placeholders
                     Text( style = MaterialTheme.typography.labelSmall,
@@ -188,7 +188,7 @@ fun SummaryScreenPreview() {
             average = "0 km/h",
             steps = 0,
             sprintLog = 0,
-            highSpeedRunning = 0,
+            highSpeedRunning = "0 m",
             changeOfDirection = 0,
             playerLoad = 0,
             onBackClick = { }
