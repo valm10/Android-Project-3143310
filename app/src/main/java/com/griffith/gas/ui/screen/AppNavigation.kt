@@ -58,17 +58,26 @@ fun AppNavigation() {
             val averageKmh = if (seconds > 0) distance / seconds * 3.6f else 0f
             // Values from Settings threshold
             val settingsData = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            // threshold value
             val limit = settingsData.getInt("threshold", 20)
+            // High Speed Running in meters
             val highSpeedData = highSpeedDistance(sessionViewModel.samples, limit)
+            // Sprint
             val sprintsData = countSprints(sessionViewModel.samples, limit)
-            val fatiguePoints = highSpeedPerBlock(sessionViewModel.samples, 10, limit)
-            val fatigueDrops = blockDropCalculation(fatiguePoints).toString()
+            // Fatigue
+            // block length in seconds, 10 for testing, 5 minutes for real sessions
+            val blockSeconds = 10
+            val blockDistance = highSpeedPerBlock(sessionViewModel.samples, blockSeconds, limit)
+            val completeBlocks = blockDistance.take(seconds/ blockSeconds)
+            val blockDrops = blockDropCalculation(completeBlocks)
+            val fatigueFinal = fatiguePercentage(blockDrops)
+
             // Display Metrics
             SummaryScreen(
                 peakSpeed = "%.1f km/h".format(peak * 3.6f),
                 distance = "%.2f km".format(distance / 1000),
                 sprints = sprintsData,
-                fatiguePoint = fatigueDrops,
+                fatiguePoint = "%.0f%%".format(fatigueFinal),
                 duration = seconds,
                 average = "%.1f km/h".format(averageKmh),
                 steps = 0,

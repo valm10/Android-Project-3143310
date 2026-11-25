@@ -32,6 +32,7 @@ fun highSpeedPerBlock(samples: List<Sample>, blocksOfSeconds: Int, threshold: In
     }
     return totals
 }
+
 // Calculate fatigue drops from blocks using the fatigue function (Fatigue)
 fun blockDropCalculation(blocks: List<Float>): List<Float> {
     val best = blocks.maxOrNull() ?: 0f
@@ -44,6 +45,17 @@ fun blockDropCalculation(blocks: List<Float>): List<Float> {
         }
     }
     return drops
+}
+ // Calculate fatigue percentage with last third of blocks (Fatigue)
+fun fatiguePercentage(drops: List<Float>): Float {
+    // Last third of blocks analyzed (this can change)
+    val lateDivisor = 3
+    if (drops.isEmpty()) {
+        return 0f
+    }
+    val lateBlockCount = maxOf(1, drops.size / lateDivisor)
+    val lateDrops = drops.takeLast(lateBlockCount)
+    return lateDrops.sum() / lateDrops.size
 }
 
 // Calculate sprints based on speed and threshold (Sprints )
