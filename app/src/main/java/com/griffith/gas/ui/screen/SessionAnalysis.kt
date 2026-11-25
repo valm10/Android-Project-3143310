@@ -46,7 +46,8 @@ fun blockDropCalculation(blocks: List<Float>): List<Float> {
     }
     return drops
 }
- // Calculate fatigue percentage with last third of blocks (Fatigue)
+
+// Calculate fatigue percentage of last third of blocks (Fatigue)
 fun fatiguePercentage(drops: List<Float>): Float {
     // Last third of blocks analyzed (this can change)
     val lateDivisor = 3
@@ -56,6 +57,26 @@ fun fatiguePercentage(drops: List<Float>): Float {
     val lateBlockCount = maxOf(1, drops.size / lateDivisor)
     val lateDrops = drops.takeLast(lateBlockCount)
     return lateDrops.sum() / lateDrops.size
+}
+
+// Calculate what block your performance dropped (Fatigue)
+fun fatigueBlockIndex(blocks: List<Float>): Int {
+    val best = blocks.maxOrNull() ?: 0f
+    val bestIndex = blocks.indexOf(best)
+    // A block below 80% of the best block counts as fatigue (my chosen limit)
+    val fadeLimit = 0.8f
+    if (blocks.isEmpty()) {
+        return -1
+    }
+    if (best <= 0f) {
+        return -1
+    }
+    for (i in bestIndex + 1 until blocks.size) {
+        if (blocks[i] < best * fadeLimit) {
+            return i
+        }
+    }
+    return -1
 }
 
 // Calculate sprints based on speed and threshold (Sprints )

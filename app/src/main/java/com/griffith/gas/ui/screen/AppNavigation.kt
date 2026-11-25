@@ -52,37 +52,37 @@ fun AppNavigation() {
             )
         ) { entry ->
             // Calculate Metrics
-            val seconds = entry.arguments?.getInt("seconds") ?: 0
-            val distance = entry.arguments?.getFloat("distance") ?: 0f
-            val peak = entry.arguments?.getFloat("peak") ?: 0f
-            val averageKmh = if (seconds > 0) distance / seconds * 3.6f else 0f
+            val durationSeconds = entry.arguments?.getInt("seconds") ?: 0
+            val totalDistanceM = entry.arguments?.getFloat("distance") ?: 0f
+            val peakSpeedMs = entry.arguments?.getFloat("peak") ?: 0f
+            val averageSpeedKmh = if (durationSeconds > 0) totalDistanceM / durationSeconds * 3.6f else 0f
             // Values from Settings threshold
-            val settingsData = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            val settingsStore = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
             // threshold value
-            val limit = settingsData.getInt("threshold", 20)
+            val highSpeedThreshold = settingsStore.getInt("threshold", 20)
             // High Speed Running in meters
-            val highSpeedData = highSpeedDistance(sessionViewModel.samples, limit)
+            val highSpeedDistanceM = highSpeedDistance(sessionViewModel.samples, highSpeedThreshold)
             // Sprint
-            val sprintsData = countSprints(sessionViewModel.samples, limit)
+            val sprintCount = countSprints(sessionViewModel.samples, highSpeedThreshold)
             // Fatigue
             // block length in seconds, 10 for testing, 5 minutes for real sessions
             val blockSeconds = 10
-            val blockDistance = highSpeedPerBlock(sessionViewModel.samples, blockSeconds, limit)
-            val completeBlocks = blockDistance.take(seconds/ blockSeconds)
-            val blockDrops = blockDropCalculation(completeBlocks)
-            val fatigueFinal = fatiguePercentage(blockDrops)
+            val blockDistancesM = highSpeedPerBlock(sessionViewModel.samples, blockSeconds, highSpeedThreshold)
+            val completeBlockDistancesM	 = blockDistancesM.take(durationSeconds/ blockSeconds)
+            val blockDropPercents = blockDropCalculation(completeBlockDistancesM)
+            val fatiguePercent = fatiguePercentage(blockDropPercents)
 
             // Display Metrics
             SummaryScreen(
-                peakSpeed = "%.1f km/h".format(peak * 3.6f),
-                distance = "%.2f km".format(distance / 1000),
-                sprints = sprintsData,
-                fatiguePoint = "%.0f%%".format(fatigueFinal),
-                duration = seconds,
-                average = "%.1f km/h".format(averageKmh),
+                duration = durationSeconds,
+                distance = "%.2f km".format(totalDistanceM / 1000),
+                peakSpeed = "%.1f km/h".format(peakSpeedMs * 3.6f),
+                average = "%.1f km/h".format(averageSpeedKmh),
+                highSpeedRunning = "%.0f m".format(highSpeedDistanceM),
+                sprints = sprintCount,
+                fatiguePoint = "%.0f%%".format(fatiguePercent),
                 steps = 0,
                 sprintLog = 0,
-                highSpeedRunning = "%.0f m".format(highSpeedData),
                 changeOfDirection = 0,
                 playerLoad = 0,
                 onBackClick = { navControl.popBackStack() })

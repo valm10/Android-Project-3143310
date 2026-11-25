@@ -73,7 +73,7 @@ fun SummaryScreen(
     var showConfirm by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
-        Column(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
@@ -99,7 +99,16 @@ fun SummaryScreen(
                 InfoRow(label = "Duration", value = durationString)
                 InfoRow(label = "Peak Speed", value = peakSpeed)
                 InfoRow(label = "Average Speed", value = average)
+                InfoRow(label = "Fatigue Point", value = fatiguePoint)
+                Text(
+                    style = MaterialTheme.typography.labelSmall,
+                    text = "Estimated drop"
+                )
                 InfoRow(label = "Sprints Count", value = "$sprints")
+                Text(
+                    style = MaterialTheme.typography.labelSmall,
+                    text = "Above" + thresome + "for 2 seconds or more"
+                )
                 InfoRow(label = "Steps", value = "$steps")
                 if (expanded) {
                     //placeholders
@@ -107,7 +116,6 @@ fun SummaryScreen(
                         style = MaterialTheme.typography.labelSmall,
                         text = "Tap to close it"
                     )
-                    InfoRow(label = "Fatigue", value = fatiguePoint)
                     InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
                     InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
                     InfoRow(label = "Player Load", value = "$playerLoad")
@@ -192,7 +200,7 @@ fun SummaryScreenPreview() {
             peakSpeed = "0 km/h",
             distance = "0 m",
             sprints = 0,
-            fatiguePoint = "00",
+            fatiguePoint = "00:00",
             duration = 0,
             average = "0 km/h",
             steps = 0,
