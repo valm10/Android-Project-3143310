@@ -55,7 +55,8 @@ fun AppNavigation() {
             val durationSeconds = entry.arguments?.getInt("seconds") ?: 0
             val totalDistanceM = entry.arguments?.getFloat("distance") ?: 0f
             val peakSpeedMs = entry.arguments?.getFloat("peak") ?: 0f
-            val averageSpeedKmh = if (durationSeconds > 0) totalDistanceM / durationSeconds * 3.6f else 0f
+            val averageSpeedKmh =
+                if (durationSeconds > 0) totalDistanceM / durationSeconds * 3.6f else 0f
             // Values from Settings threshold
             val settingsStore = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
             // threshold value
@@ -68,9 +69,16 @@ fun AppNavigation() {
             // block length in seconds, 10 for testing, 5 minutes for real sessions
             val blockSeconds = 10
             val blockDistancesM = highSpeedPerBlock(sessionViewModel.samples, blockSeconds, highSpeedThreshold)
-            val completeBlockDistancesM	 = blockDistancesM.take(durationSeconds/ blockSeconds)
-            val blockDropPercents = blockDropCalculation(completeBlockDistancesM)
-            val fatiguePercent = fatiguePercentage(blockDropPercents)
+            val completeBlockDistancesM = blockDistancesM.take(durationSeconds / blockSeconds)
+            // Calculate fatigue block number
+            val fatigueBlockNumber = fatigueBlockIndex(completeBlockDistancesM)
+            val fatiguePointCalc = if (fatigueBlockNumber >= 0) {
+                val startSecond = fatigueBlockNumber * blockSeconds
+                "%02d:%02d".format(startSecond / 60, startSecond % 60)
+            } else {
+                "None"
+            }
+
 
             // Display Metrics
             SummaryScreen(
@@ -80,7 +88,7 @@ fun AppNavigation() {
                 average = "%.1f km/h".format(averageSpeedKmh),
                 highSpeedRunning = "%.0f m".format(highSpeedDistanceM),
                 sprints = sprintCount,
-                fatiguePoint = "%.0f%%".format(fatiguePercent),
+                fatiguePoint = fatiguePointCalc,
                 steps = 0,
                 sprintLog = 0,
                 changeOfDirection = 0,
