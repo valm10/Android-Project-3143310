@@ -100,15 +100,7 @@ fun SummaryScreen(
                 InfoRow(label = "Peak Speed", value = peakSpeed)
                 InfoRow(label = "Average Speed", value = average)
                 InfoRow(label = "Fatigue Point", value = fatiguePoint)
-                Text(
-                    style = MaterialTheme.typography.labelSmall,
-                    text = "Estimated drop"
-                )
                 InfoRow(label = "Sprints Count", value = "$sprints")
-                Text(
-                    style = MaterialTheme.typography.labelSmall,
-                    text = "Above ... for 2 seconds or more"
-                )
                 InfoRow(label = "Steps", value = "$steps")
                 if (expanded) {
                     //placeholders

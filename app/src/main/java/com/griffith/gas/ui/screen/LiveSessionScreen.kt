@@ -8,6 +8,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
+import android.os.Build
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,7 +54,7 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 
-//Shows timer, speed and distance with a pause/start and stop button
+//Shows timer, speed, distance, records samples, steps and asks for permissions, Start and Stop Buttons
 @Composable
 fun LiveSessionScreen(
     sessionViewModel: SessionViewModel,
@@ -77,21 +78,27 @@ fun LiveSessionScreen(
         },
         label = "status colour"
     )
-    // GPS implementation
+    // Sensors and permission check
     val context = LocalContext.current
     // Location updates
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
     // Step Sensor implementation
-    val sensorManager = remember { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
-    val stepSensor = remember { sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
+    val sensorManager =
+        remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
+    val stepSensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
     var steps by remember { mutableStateOf(0) }
     // Ask for permission
     val permissionLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            if (results[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
                 running = true
             }
         }
+    val neededPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACTIVITY_RECOGNITION)
+    } else {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
     // Hold the speed in metres per second.
     var speedMs by remember { mutableStateOf(0f) }
     var distanceM by remember { mutableStateOf(0f) }
@@ -139,12 +146,13 @@ fun LiveSessionScreen(
                 }
                 last = total
             }
+
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         if (running && stepSensor != null) {
-            sensorManager.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
+            sensorManager?.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
-        onDispose {sensorManager.unregisterListener(listener)}
+        onDispose { sensorManager?.unregisterListener(listener) }
     }
     //Timer Loop
     LaunchedEffect(running) {
@@ -177,15 +185,20 @@ fun LiveSessionScreen(
                     val hasPermission = ContextCompat.checkSelfPermission(
                         context, Manifest.permission.ACCESS_FINE_LOCATION
                     ) == PackageManager.PERMISSION_GRANTED
+                    val hasActivityPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACTIVITY_RECOGNITION
+                            ) == PackageManager.PERMISSION_GRANTED
                     if (running) {
                         // pause timer
                         running = false
-                    } else if (hasPermission) {
+                    } else if (hasPermission && hasActivityPermission) {
                         // has permission so start
                         running = true
                     } else {
-                        // ask for permission for location
-                        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                        // ask for permissions for sensors
+                        permissionLauncher.launch(neededPermissions)
                     }
                 }) {
                 if (running) {
