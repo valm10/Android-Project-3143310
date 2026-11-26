@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
@@ -31,24 +35,45 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(text = "Settings", style = MaterialTheme.typography.headlineLarge)
-        InfoRow(label = "Set your highest speed", value = "${sprintThreshold.toInt()} km/h")
-        Slider(
-            value = sprintThreshold,
-            onValueChange = { sprintThreshold = it },
-            valueRange = 10f..35f,
-            steps = 24,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Settings Card with slider, reusable for upcoming settings
+        SettingCard(
+            title = "High speed threshold",
+            description = "Sprints count at the threshold plus ${sprintThreshold.toInt() + 5} km/h",
+        ) {
+            Column {
+                Text(text = "${sprintThreshold.toInt()} km/h", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
+                Slider(
+                    value = sprintThreshold,
+                    onValueChange = { sprintThreshold = it },
+                    valueRange = 10f..35f,
+                    steps = 24,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+        SettingCard(
+            title = "More Settings",
+            description = "Coming soon...",
+        ) {
+            Column {
+            }
+        }
         Button(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(18.dp),
             onClick = { onCloseClick(sprintThreshold.toInt()) }
         ) {
             Icon(imageVector = Icons.Default.Close, contentDescription = "Close icon")
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier
+                .width(8.dp)
+            )
             Text("Close")
         }
     }
