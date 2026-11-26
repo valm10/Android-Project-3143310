@@ -44,17 +44,17 @@ fun HomeScreen(
     {
         //App title, Subtitle, Buttons and Logos
         Text(
-            text = "Gas",
+            text = "GAS",
             style = MaterialTheme.typography.headlineLarge
         )
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = "Gas Logo",
-            modifier = Modifier
-                .size(120.dp)
-                .clip(CircleShape)
-                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-        )
+            painter = painterResource(id = R.drawable.gas_logo),
+                contentDescription = "Gas Logo",
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            )
         Text(
             text = "Control your fuel",
             style = MaterialTheme.typography.headlineSmall,

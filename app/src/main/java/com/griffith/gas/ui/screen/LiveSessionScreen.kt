@@ -1,7 +1,12 @@
 package com.griffith.gas.ui.screen
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -76,6 +81,10 @@ fun LiveSessionScreen(
     val context = LocalContext.current
     // Location updates
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
+    // Step Sensor implementation
+    val sensorManager = remember { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    val stepSensor = remember { sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
+    var steps by remember { mutableStateOf(0) }
     // Ask for permission
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -116,6 +125,26 @@ fun LiveSessionScreen(
             client.removeLocationUpdates(callback)
             speedMs = 0f
         }
+    }
+    // Step Event Listener
+    DisposableEffect(running) {
+        // -1 means "nothing yet", no readings yet.
+        var last = -1f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val total = event.values[0]
+                if (last >= 0f) {
+                    steps += (total - last).toInt()
+                    sessionViewModel.steps = steps
+                }
+                last = total
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        if (running && stepSensor != null) {
+            sensorManager.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+        onDispose {sensorManager.unregisterListener(listener)}
     }
     //Timer Loop
     LaunchedEffect(running) {

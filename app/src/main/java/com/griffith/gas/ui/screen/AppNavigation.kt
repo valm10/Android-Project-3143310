@@ -89,7 +89,7 @@ fun AppNavigation() {
                 highSpeedRunning = "%.0f m".format(highSpeedDistanceM),
                 sprints = sprintCount,
                 fatiguePoint = fatiguePointCalc,
-                steps = 0,
+                steps = sessionViewModel.steps,
                 sprintLog = 0,
                 changeOfDirection = 0,
                 playerLoad = 0,

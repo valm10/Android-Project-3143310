@@ -107,7 +107,7 @@ fun SummaryScreen(
                 InfoRow(label = "Sprints Count", value = "$sprints")
                 Text(
                     style = MaterialTheme.typography.labelSmall,
-                    text = "Above" + thresome + "for 2 seconds or more"
+                    text = "Above ... for 2 seconds or more"
                 )
                 InfoRow(label = "Steps", value = "$steps")
                 if (expanded) {
