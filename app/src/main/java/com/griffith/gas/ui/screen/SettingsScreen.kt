@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -27,9 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
+import androidx.compose.material3.Button
 
-//Settings function setting threshold
 @Composable
+// Settings Screen with reusable cards, close button
 fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
     var sprintThreshold by remember { mutableStateOf(threshold.toFloat()) }
     Column(
@@ -40,44 +40,66 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(text = "Settings", style = MaterialTheme.typography.headlineLarge)
-        // Settings Card with slider, reusable for upcoming settings
-        SettingCard(
-            title = "High speed threshold",
-            description = "Sprints count at the threshold plus ${sprintThreshold.toInt() + 5} km/h",
-        ) {
-            Column {
-                Text(text = "${sprintThreshold.toInt()} km/h", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
-                Slider(
-                    value = sprintThreshold,
-                    onValueChange = { sprintThreshold = it },
-                    valueRange = 10f..35f,
-                    steps = 24,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-        SettingCard(
-            title = "More Settings",
-            description = "Coming soon...",
-        ) {
-            Column {
-            }
-        }
-        Button(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(18.dp),
-            onClick = { onCloseClick(sprintThreshold.toInt()) }
-        ) {
-            Icon(imageVector = Icons.Default.Close, contentDescription = "Close icon")
-            Spacer(modifier = Modifier
-                .width(8.dp)
+        ThresholdCard(threshold = sprintThreshold, onThresholdChange = { sprintThreshold = it })
+        MoreSettingsCard()
+        CloseButton(onCloseClick = { onCloseClick(sprintThreshold.toInt()) })
+    }
+}
+
+@Composable
+private fun ThresholdCard(threshold: Float, onThresholdChange: (Float) -> Unit) {
+    // Settings Card with slider, reusable for upcoming settings
+    SettingCard(
+        title = "High speed threshold",
+        description = "Sprints count at the threshold plus ${threshold.toInt() + 5} km/h",
+    ) {
+        Column {
+            Text(
+                text = "${threshold.toInt()} km/h",
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.primary
             )
-            Text("Close")
+            Slider(
+                value = threshold,
+                onValueChange = onThresholdChange,
+                valueRange = 10f..35f,
+                steps = 24,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
+
+@Composable
+private fun MoreSettingsCard() {
+    // More Settings Empty Columns
+    SettingCard(
+        title = "More Settings",
+        description = "Coming soon...",
+    ) {
+        Column {
+        }
+    }
+}
+
+@Composable
+private fun CloseButton(onCloseClick: () -> Unit) {
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(18.dp),
+        onClick = onCloseClick
+    ) {
+        Icon(imageVector = Icons.Default.Close, contentDescription = "Close icon")
+        Spacer(
+            modifier = Modifier
+                .width(8.dp)
+        )
+        Text("Close")
+    }
+}
+
 
 //Preview of settings
 @Preview(showBackground = true)
