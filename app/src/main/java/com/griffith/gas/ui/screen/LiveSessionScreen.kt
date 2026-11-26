@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -55,8 +56,6 @@ import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
-
-
 //Shows timer, speed, distance, records samples, steps, gyroscope, and asks for permissions, Start and Stop Buttons
 @Composable
 fun LiveSessionScreen(
@@ -69,6 +68,7 @@ fun LiveSessionScreen(
     var seconds by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
     var showStopDialog by remember { mutableStateOf(false) }
+    // Red when the stop dialog is open, green while running, amber when paused,
     val statusColor by animateColorAsState(
         targetValue = when {
             showStopDialog -> MaterialTheme.colorScheme.error
@@ -94,12 +94,12 @@ fun LiveSessionScreen(
     } else {
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
-    // SENSORS access point to sensors
+    // SENSORS access phone's sensor service
     val context = LocalContext.current
     val sensorManager =
         remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
     // ---- GPS ----
-    // Location check location every second and updates speed, peak and distance.
+    // Location reads the GPS every second and updates speed, peak and distance
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
     var speedMs by remember { mutableFloatStateOf(0f) }
     var distanceM by remember { mutableFloatStateOf(0f) }
@@ -189,7 +189,6 @@ fun LiveSessionScreen(
         }
         onDispose { sensorManager?.unregisterListener(listener) }
     }
-
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
@@ -206,85 +205,121 @@ fun LiveSessionScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
-        Text(text = timeText, color = statusColor, style = MaterialTheme.typography.displayLarge)
-        Text(text = "%.1f km/h".format(speedMs * 3.6f))
-        Text(text = "%.2f km".format(distanceM / 1000f))
-        Text(text = "Peak speed: %.1f km/h".format(peakMs * 3.6f))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            //Start and Stop Buttons
-            Button(
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    val hasPermission = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.ACCESS_FINE_LOCATION
+        TimerDisplay(timeText = timeText, color = statusColor)
+        StatsSection(speedMs = speedMs, distanceM = distanceM, peakMs = peakMs)
+        SessionControls(
+            running = running,
+            onStartPauseClick = {
+                val hasPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+                val hasActivityPermission =
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACTIVITY_RECOGNITION
                     ) == PackageManager.PERMISSION_GRANTED
-                    val hasActivityPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
-                            ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.ACTIVITY_RECOGNITION
-                            ) == PackageManager.PERMISSION_GRANTED
-                    if (running) {
-                        // pause timer
-                        running = false
-                    } else if (hasPermission && hasActivityPermission) {
-                        // has permission so start
-                        running = true
-                    } else {
-                        // ask for permissions for sensors
-                        permissionLauncher.launch(neededPermissions)
-                    }
-                }) {
                 if (running) {
-                    Icon(imageVector = Icons.Default.Pause, contentDescription = "Pause icon")
-                } else {
-                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play icon")
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(if (running) "Pause" else "Start")
-            }
-            Button(
-                modifier = Modifier.weight(1f),
-                onClick = {
+                    // pause timer
                     running = false
-                    showStopDialog = true
-                }) {
-                Icon(imageVector = Icons.Default.Stop, contentDescription = "Stop icon")
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Stop")
-            }
-        }
-        if (showStopDialog) {
-            AlertDialog(
-                onDismissRequest = { showStopDialog = false },
-                title = {
-                    Text(text = "Stop Session")
-                },
-                text = {
-                    Text(text = "End session?")
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            showStopDialog = false
-                            onFinish(seconds, distanceM, peakMs)
-                        }
-                    ) {
-                        Text(text = "End")
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { showStopDialog = false }
-                    ) {
-                        Text(text = "Cancel")
-                    }
+                } else if (hasPermission && hasActivityPermission) {
+                    // has permission so start
+                    running = true
+                } else {
+                    // ask for permissions for sensors
+                    permissionLauncher.launch(neededPermissions)
                 }
+            },
+            onStopClick = {
+                running = false
+                showStopDialog = true
+            }
+        )
+        if (showStopDialog) {
+            StopDialog(
+                onConfirm = {
+                    showStopDialog = false
+                    onFinish(seconds, distanceM, peakMs)
+                },
+                onDismiss = { showStopDialog = false }
             )
         }
     }
+}
+
+@Composable
+private fun TimerDisplay(timeText: String, color: Color) {
+    Text(text = timeText, color = color, style = MaterialTheme.typography.displayLarge)
+}
+
+@Composable
+private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float) {
+    Column {
+        Text(text = "%.1f km/h".format(speedMs * 3.6f))
+        Text(text = "%.2f km".format(distanceM / 1000f))
+        Text(text = "Peak speed: %.1f km/h".format(peakMs * 3.6f))
+    }
+}
+
+@Composable
+private fun SessionControls(
+    running: Boolean,
+    onStartPauseClick: () -> Unit,
+    onStopClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        //Start/Pause and Stop
+        Button(
+            modifier = Modifier.weight(1f),
+            onClick = onStartPauseClick
+        ) {
+            if (running) {
+                Icon(imageVector = Icons.Default.Pause, contentDescription = "Pause icon")
+            } else {
+                Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play icon")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(if (running) "Pause" else "Start")
+        }
+        Button(
+            modifier = Modifier.weight(1f),
+            onClick = onStopClick
+        ) {
+            Icon(imageVector = Icons.Default.Stop, contentDescription = "Stop icon")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Stop")
+        }
+    }
+}
+
+@Composable
+private fun StopDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = "Stop Session")
+        },
+        text = {
+            Text(text = "End session?")
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm
+            ) {
+                Text(text = "End")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss
+            ) {
+                Text(text = "Cancel")
+            }
+        }
+    )
 }
 
 //Preview of LiveSessionScreen
