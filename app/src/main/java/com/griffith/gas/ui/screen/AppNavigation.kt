@@ -91,7 +91,6 @@ fun AppNavigation() {
                 fatiguePoint = fatiguePointCalc,
                 steps = sessionViewModel.steps,
                 changeOfDirection = sessionViewModel.changeOfDirection,
-                playerLoad = 0,
                 onBackClick = { navControl.popBackStack() })
         }
     }

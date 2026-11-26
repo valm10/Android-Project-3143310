@@ -61,7 +61,6 @@ fun SummaryScreen(
     steps: Int,
     highSpeedRunning: String,
     changeOfDirection: Int,
-    playerLoad: Int,
     onBackClick: () -> Unit
 ) {
     val mins = duration / 60
@@ -108,8 +107,7 @@ fun SummaryScreen(
                         text = "Tap to close it"
                     )
                     InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
-                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
-                    InfoRow(label = "Player Load", value = "$playerLoad")
+                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection"
                 } else {
                     Text(
                         modifier = Modifier

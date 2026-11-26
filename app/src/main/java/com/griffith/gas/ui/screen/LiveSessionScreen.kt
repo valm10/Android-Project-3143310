@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +57,7 @@ import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
 
 
-//Shows timer, speed, distance, records samples, steps and asks for permissions, Start and Stop Buttons
+//Shows timer, speed, distance, records samples, steps, gyroscope, and asks for permissions, Start and Stop Buttons
 @Composable
 fun LiveSessionScreen(
     sessionViewModel: SessionViewModel,
@@ -64,12 +65,9 @@ fun LiveSessionScreen(
 ) {
     // Reset view model on start
     LaunchedEffect(Unit) { sessionViewModel.reset() }
-    var seconds by remember { mutableStateOf(0) }
+    // Session State
+    var seconds by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
-    //Time Formatting
-    val minutes = seconds / 60
-    val secs = seconds % 60
-    val timeText = "%02d:%02d".format(minutes, secs)
     var showStopDialog by remember { mutableStateOf(false) }
     val statusColor by animateColorAsState(
         targetValue = when {
@@ -80,26 +78,11 @@ fun LiveSessionScreen(
         },
         label = "status colour"
     )
-    // Hold the speed in metres per second.
-    var speedMs by remember { mutableStateOf(0f) }
-    var distanceM by remember { mutableStateOf(0f) }
-    var peakMs by remember { mutableStateOf(0f) }
-    // SENSORS and permission check
-    val context = LocalContext.current
-    val client = remember { LocationServices.getFusedLocationProviderClient(context) }
-    val sensorManager =
-        remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
-    // Step Sensor implementation
-    val stepSensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
-    var steps by remember { mutableIntStateOf(0) }
-    // Gyroscope sensor implementation
-    val gyroscope = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) }
-    var turns by remember { mutableIntStateOf(0) }
-    // Rotation limit in radians
-    val rotationLimit = 2f
-    // Gap between turns in nanoseconds
-    val gapBetweenTurns = 1_000_000_000L
-    // Ask for permission
+    //Time Formatting
+    val minutes = seconds / 60
+    val secs = seconds % 60
+    val timeText = "%02d:%02d".format(minutes, secs)
+    // Permissions
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             if (results[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
@@ -111,8 +94,17 @@ fun LiveSessionScreen(
     } else {
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
-
-    // Location updates callback GPS
+    // SENSORS access point to sensors
+    val context = LocalContext.current
+    val sensorManager =
+        remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
+    // ---- GPS ----
+    // Location check location every second and updates speed, peak and distance.
+    val client = remember { LocationServices.getFusedLocationProviderClient(context) }
+    var speedMs by remember { mutableFloatStateOf(0f) }
+    var distanceM by remember { mutableFloatStateOf(0f) }
+    var peakMs by remember { mutableFloatStateOf(0f) }
+    // Gps Event Listener
     DisposableEffect(running) {
         var previous: Location? = null
         // Stores speed, peak and distance from each accurate location.
@@ -141,6 +133,9 @@ fun LiveSessionScreen(
             speedMs = 0f
         }
     }
+    // ---- STEP SENSOR ----
+    val stepSensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
+    var steps by remember { mutableIntStateOf(0) }
     // Step Event Listener
     DisposableEffect(running) {
         // -1 means "nothing yet", no readings yet.
@@ -162,6 +157,13 @@ fun LiveSessionScreen(
         }
         onDispose { sensorManager?.unregisterListener(listener) }
     }
+    // ---- GYROSCOPE ----
+    val gyroscope = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) }
+    var turns by remember { mutableIntStateOf(0) }
+    // Rotation limit in radians per second
+    val rotationLimit = 2f
+    // Gap between turns in nanoseconds
+    val gapBetweenTurns = 1_000_000_000L
     // Gyroscope Event Listener
     DisposableEffect(running) {
         // lastTurn start at 0 because no turn has been counted yet
@@ -179,6 +181,7 @@ fun LiveSessionScreen(
                     lastTurn = now
                 }
             }
+
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         if (running && gyroscope != null) {
@@ -186,6 +189,7 @@ fun LiveSessionScreen(
         }
         onDispose { sensorManager?.unregisterListener(listener) }
     }
+
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
