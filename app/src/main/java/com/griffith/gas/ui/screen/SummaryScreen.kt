@@ -107,7 +107,7 @@ fun SummaryScreen(
                         text = "Tap to close it"
                     )
                     InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
-                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection"
+                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
                 } else {
                     Text(
                         modifier = Modifier
@@ -197,7 +197,6 @@ fun SummaryScreenPreview() {
             steps = 0,
             highSpeedRunning = "0 m",
             changeOfDirection = 0,
-            playerLoad = 0,
             onBackClick = { }
         )
     }
