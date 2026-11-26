@@ -45,6 +45,7 @@ fun HomeScreen(
         //App title, Subtitle, Buttons and Logos
         Text(
             text = "GAS",
+            color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.headlineLarge
         )
         Image(
@@ -56,8 +57,8 @@ fun HomeScreen(
                     .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
             )
         Text(
-            text = "Control your fuel",
-            style = MaterialTheme.typography.headlineSmall,
+            text = "Football Performance, Powered By Data",
+            style = MaterialTheme.typography.labelLarge,
         )
         Button(
             modifier = Modifier.fillMaxWidth(),

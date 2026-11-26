@@ -59,7 +59,6 @@ fun SummaryScreen(
     duration: Int,
     average: String,
     steps: Int,
-    sprintLog: Int,
     highSpeedRunning: String,
     changeOfDirection: Int,
     playerLoad: Int,
@@ -111,9 +110,11 @@ fun SummaryScreen(
                     InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
                     InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
                     InfoRow(label = "Player Load", value = "$playerLoad")
-                    InfoRow(label = "Sprint Log", value = "$sprintLog")
                 } else {
                     Text(
+                        modifier = Modifier
+                            .padding(top = 8.dp),
+                        color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelSmall,
                         text = "Tap for details"
                     )
@@ -196,7 +197,6 @@ fun SummaryScreenPreview() {
             duration = 0,
             average = "0 km/h",
             steps = 0,
-            sprintLog = 0,
             highSpeedRunning = "0 m",
             changeOfDirection = 0,
             playerLoad = 0,

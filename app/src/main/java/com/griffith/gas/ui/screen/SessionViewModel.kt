@@ -6,7 +6,11 @@ import androidx.lifecycle.ViewModel
 data class Sample(val second: Int, val speedMs: Float, val totalDistanceM: Float)
 
 class SessionViewModel : ViewModel() {
+    // List of samples
     val samples = mutableListOf<Sample>()
+    // Change of direction with gyroscope
+    var changeOfDirection: Int = 0
+    // Steps count with step sensor
     var steps: Int = 0
 
     // Add a new sample to the list
@@ -14,9 +18,10 @@ class SessionViewModel : ViewModel() {
         samples.add(sample)
     }
 
-    // Reset the list of samples
+    // Reset the list of samples, turns and steps
     fun reset() {
         samples.clear()
+        changeOfDirection = 0
         steps = 0
     }
 }

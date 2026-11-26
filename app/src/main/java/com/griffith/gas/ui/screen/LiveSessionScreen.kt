@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +52,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
+import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -78,15 +80,25 @@ fun LiveSessionScreen(
         },
         label = "status colour"
     )
-    // Sensors and permission check
+    // Hold the speed in metres per second.
+    var speedMs by remember { mutableStateOf(0f) }
+    var distanceM by remember { mutableStateOf(0f) }
+    var peakMs by remember { mutableStateOf(0f) }
+    // SENSORS and permission check
     val context = LocalContext.current
-    // Location updates
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
-    // Step Sensor implementation
     val sensorManager =
         remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
+    // Step Sensor implementation
     val stepSensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
-    var steps by remember { mutableStateOf(0) }
+    var steps by remember { mutableIntStateOf(0) }
+    // Gyroscope sensor implementation
+    val gyroscope = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) }
+    var turns by remember { mutableIntStateOf(0) }
+    // Rotation limit in radians
+    val rotationLimit = 2f
+    // Gap between turns in nanoseconds
+    val gapBetweenTurns = 1_000_000_000L
     // Ask for permission
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
@@ -99,12 +111,8 @@ fun LiveSessionScreen(
     } else {
         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
-    // Hold the speed in metres per second.
-    var speedMs by remember { mutableStateOf(0f) }
-    var distanceM by remember { mutableStateOf(0f) }
-    var peakMs by remember { mutableStateOf(0f) }
 
-    // Location updates callback
+    // Location updates callback GPS
     DisposableEffect(running) {
         var previous: Location? = null
         // Stores speed, peak and distance from each accurate location.
@@ -154,6 +162,30 @@ fun LiveSessionScreen(
         }
         onDispose { sensorManager?.unregisterListener(listener) }
     }
+    // Gyroscope Event Listener
+    DisposableEffect(running) {
+        // lastTurn start at 0 because no turn has been counted yet
+        var lastTurn = 0L
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val x = event.values[0]
+                val y = event.values[1]
+                val z = event.values[2]
+                val strength = sqrt(x * x + y * y + z * z)
+                val now = event.timestamp
+                if (strength > rotationLimit && now - lastTurn > gapBetweenTurns) {
+                    turns++
+                    sessionViewModel.changeOfDirection = turns
+                    lastTurn = now
+                }
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        if (running && gyroscope != null) {
+            sensorManager?.registerListener(listener, gyroscope, SensorManager.SENSOR_DELAY_GAME)
+        }
+        onDispose { sensorManager?.unregisterListener(listener) }
+    }
     //Timer Loop
     LaunchedEffect(running) {
         while (running) {
@@ -173,7 +205,7 @@ fun LiveSessionScreen(
         Text(text = timeText, color = statusColor, style = MaterialTheme.typography.displayLarge)
         Text(text = "%.1f km/h".format(speedMs * 3.6f))
         Text(text = "%.2f km".format(distanceM / 1000f))
-        Text(text = "Peak Speed: %.1f km/h".format(peakMs * 3.6f))
+        Text(text = "Peak speed: %.1f km/h".format(peakMs * 3.6f))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
