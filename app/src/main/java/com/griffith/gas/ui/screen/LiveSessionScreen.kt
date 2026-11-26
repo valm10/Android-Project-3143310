@@ -13,6 +13,7 @@ import android.os.Looper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,12 +22,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -56,19 +61,32 @@ import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
-//Shows timer, speed, distance, records samples, steps, gyroscope, and asks for permissions, Start and Stop Buttons
+
 @Composable
 fun LiveSessionScreen(
     sessionViewModel: SessionViewModel,
     onFinish: (Int, Float, Float) -> Unit
 ) {
-    // Reset view model on start
+    // SETUP
+
+    // Clear any data left over from a previous session.
     LaunchedEffect(Unit) { sessionViewModel.reset() }
-    // Session State
-    var seconds by remember { mutableIntStateOf(0) }
-    var running by remember { mutableStateOf(false) }
-    var showStopDialog by remember { mutableStateOf(false) }
-    // Red when the stop dialog is open, green while running, amber when paused,
+
+    val context = LocalContext.current
+
+    // Phone's sensor service.
+    val sensorManager =
+        remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
+    // SESSION STATE
+    var seconds by remember { mutableIntStateOf(0) }            // elapsed time
+    var running by remember { mutableStateOf(false) }           // true = recording
+    var showStopDialog by remember { mutableStateOf(false) }    // "End session?" dialog
+
+    // Timer colour:
+    //   red   -> stop dialog is open
+    //   green -> running
+    //   amber -> paused (session has started)
+    //   white(default) -> not started yet
     val statusColor by animateColorAsState(
         targetValue = when {
             showStopDialog -> MaterialTheme.colorScheme.error
@@ -78,68 +96,76 @@ fun LiveSessionScreen(
         },
         label = "status colour"
     )
-    //Time Formatting
+    // Format the timer as "MM:SS".
     val minutes = seconds / 60
     val secs = seconds % 60
     val timeText = "%02d:%02d".format(minutes, secs)
-    // Permissions
+    //  PERMISSIONS
+    // ACTIVITY_RECOGNITION (needed for the step counter)
+    val neededPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACTIVITY_RECOGNITION)
+    } else {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
+    // Shows the system permission popup. Starts the session if location was granted.
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
             if (results[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
                 running = true
             }
         }
-    val neededPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACTIVITY_RECOGNITION)
-    } else {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-    }
-    // SENSORS access phone's sensor service
-    val context = LocalContext.current
-    val sensorManager =
-        remember { context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
-    // ---- GPS ----
-    // Location reads the GPS every second and updates speed, peak and distance
+    //  GPS: speed, peak speed, distance
     val client = remember { LocationServices.getFusedLocationProviderClient(context) }
-    var speedMs by remember { mutableFloatStateOf(0f) }
-    var distanceM by remember { mutableFloatStateOf(0f) }
-    var peakMs by remember { mutableFloatStateOf(0f) }
-    // Gps Event Listener
+    var speedMs by remember { mutableFloatStateOf(0f) }     // current speed (m/s)
+    var distanceM by remember { mutableFloatStateOf(0f) }   // total distance (m)
+    var peakMs by remember { mutableFloatStateOf(0f) }      // highest speed (m/s)
+
     DisposableEffect(running) {
+        // Last accurate location, used to measure the distance moved since then.
         var previous: Location? = null
-        // Stores speed, peak and distance from each accurate location.
+
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
                 val latest = result.lastLocation ?: return
+
+                // Skip inaccurate fixes.
                 if (latest.accuracy > 20f) {
                     return
                 }
+
+                // Update current and peak speed.
                 speedMs = latest.speed
                 if (latest.speed > peakMs) {
                     peakMs = latest.speed
                 }
+
+                // Add the distance from the previous fix.
                 previous?.let { distanceM += it.distanceTo(latest) }
                 previous = latest
             }
         }
-        // Start location updates
+
         if (running) {
             val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L).build()
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
         }
-        // Stop location updates
+
+        // Called when paused, stopped or leaving the screen.
         onDispose {
             client.removeLocationUpdates(callback)
             speedMs = 0f
         }
     }
-    // ---- STEP SENSOR ----
+    // STEP COUNTER
     val stepSensor = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) }
     var steps by remember { mutableIntStateOf(0) }
-    // Step Event Listener
+
+    // TYPE_STEP_COUNTER gives the total steps since the phone rebooted, calculate difference.
     DisposableEffect(running) {
-        // -1 means "nothing yet", no readings yet.
+        // -1 means "no reading yet". The first reading only sets the starting point.
         var last = -1f
+
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val total = event.values[0]
@@ -152,28 +178,34 @@ fun LiveSessionScreen(
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
+
         if (running && stepSensor != null) {
             sensorManager?.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
+
         onDispose { sensorManager?.unregisterListener(listener) }
     }
-    // ---- GYROSCOPE ----
+    // GYROSCOPE: changes of direction
     val gyroscope = remember { sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) }
     var turns by remember { mutableIntStateOf(0) }
-    // Rotation limit in radians per second
+
+    // Rotation faster than this (radians per second) counts as a turn.
     val rotationLimit = 2f
-    // Gap between turns in nanoseconds
+    // Minimum time between two turns.
     val gapBetweenTurns = 1_000_000_000L
-    // Gyroscope Event Listener
+
     DisposableEffect(running) {
-        // lastTurn start at 0 because no turn has been counted yet
+        // Timestamp of the last counted turn (0 = none counted yet).
         var lastTurn = 0L
+
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
+                // Total rotation speed across all three axes.
                 val x = event.values[0]
                 val y = event.values[1]
                 val z = event.values[2]
                 val strength = sqrt(x * x + y * y + z * z)
+
                 val now = event.timestamp
                 if (strength > rotationLimit && now - lastTurn > gapBetweenTurns) {
                     turns++
@@ -184,20 +216,26 @@ fun LiveSessionScreen(
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
+
         if (running && gyroscope != null) {
             sensorManager?.registerListener(listener, gyroscope, SensorManager.SENSOR_DELAY_GAME)
         }
+
         onDispose { sensorManager?.unregisterListener(listener) }
     }
-    //Timer Loop
+
+    // TIMER ticks every second and records a sample
+    // Restarts whenever running changes
     LaunchedEffect(running) {
         while (running) {
             delay(1000.milliseconds)
             seconds++
-            // Add sample to view model
             sessionViewModel.addSample(Sample(seconds, speedMs, distanceM))
         }
     }
+
+    // UI Implementation
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -206,7 +244,9 @@ fun LiveSessionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
         TimerDisplay(timeText = timeText, color = statusColor)
+
         StatsSection(speedMs = speedMs, distanceM = distanceM, peakMs = peakMs)
+
         SessionControls(
             running = running,
             onStartPauseClick = {
@@ -219,22 +259,23 @@ fun LiveSessionScreen(
                         context,
                         Manifest.permission.ACTIVITY_RECOGNITION
                     ) == PackageManager.PERMISSION_GRANTED
-                if (running) {
-                    // pause timer
-                    running = false
-                } else if (hasPermission && hasActivityPermission) {
-                    // has permission so start
-                    running = true
-                } else {
-                    // ask for permissions for sensors
-                    permissionLauncher.launch(neededPermissions)
+
+                when {
+                    // Running = pause.
+                    running -> running = false
+                    // Paused, permissions granted = start.
+                    hasPermission && hasActivityPermission -> running = true
+                    // Ask Permission
+                    else -> permissionLauncher.launch(neededPermissions)
                 }
             },
             onStopClick = {
+                // Pause first, then ask the user to confirm.
                 running = false
                 showStopDialog = true
             }
         )
+
         if (showStopDialog) {
             StopDialog(
                 onConfirm = {
@@ -247,20 +288,53 @@ fun LiveSessionScreen(
     }
 }
 
+// UI COMPONENTS
+
+// Large timer. The colour shows the session state.
 @Composable
 private fun TimerDisplay(timeText: String, color: Color) {
     Text(text = timeText, color = color, style = MaterialTheme.typography.displayLarge)
 }
 
+// Current speed, distance and peak speed. Takes m/s and metres, shows km/h and km.
 @Composable
 private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float) {
-    Column {
-        Text(text = "%.1f km/h".format(speedMs * 3.6f))
-        Text(text = "%.2f km".format(distanceM / 1000f))
-        Text(text = "Peak speed: %.1f km/h".format(peakMs * 3.6f))
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile(label = "Speed", value = "%.1f".format(speedMs * 3.6f), unit = "km/h", modifier = Modifier.weight(1f))
+        StatTile(label = "Distance", value = "%.2f".format(distanceM / 1000f), unit = "km", modifier = Modifier.weight(1f))
+        StatTile(label = "Peak", value = "%.1f".format(peakMs * 3.6f), unit = "km/h", modifier = Modifier.weight(1f))
     }
 }
 
+@Composable
+private fun StatTile(label: String, value: String, unit: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = label,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium
+            )
+            Text(
+                text = value,
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineMedium
+            )
+            Text(
+                text = unit,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium
+            )
+        }
+    }
+}
+
+// Start/Pause button (label and icon change with running)
 @Composable
 private fun SessionControls(
     running: Boolean,
@@ -271,7 +345,7 @@ private fun SessionControls(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        //Start/Pause and Stop
+        // Start / Pause
         Button(
             modifier = Modifier.weight(1f),
             onClick = onStartPauseClick
@@ -284,6 +358,8 @@ private fun SessionControls(
             Spacer(modifier = Modifier.width(8.dp))
             Text(if (running) "Pause" else "Start")
         }
+
+        // Stop
         Button(
             modifier = Modifier.weight(1f),
             onClick = onStopClick
@@ -295,40 +371,34 @@ private fun SessionControls(
     }
 }
 
+// Confirmation dialog shown before ending the session.
 @Composable
 private fun StopDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(text = "Stop Session")
-        },
-        text = {
-            Text(text = "End session?")
-        },
+        title = { Text(text = "Stop Session") },
+        text = { Text(text = "End session?") },
         confirmButton = {
-            TextButton(
-                onClick = onConfirm
-            ) {
+            TextButton(onClick = onConfirm) {
                 Text(text = "End")
             }
         },
         dismissButton = {
-            TextButton(
-                onClick = onDismiss
-            ) {
+            TextButton(onClick = onDismiss) {
                 Text(text = "Cancel")
             }
         }
     )
 }
 
-//Preview of LiveSessionScreen
+// PREVIEW
 @Preview(showBackground = true)
 @Composable
 fun LiveSessionScreenPreview() {
     GasTheme {
         LiveSessionScreen(
             sessionViewModel = SessionViewModel(),
-            onFinish = { _, _, _ -> })
+            onFinish = { _, _, _ -> }
+        )
     }
 }
