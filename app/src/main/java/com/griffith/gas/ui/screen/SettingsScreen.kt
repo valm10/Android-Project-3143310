@@ -2,7 +2,6 @@ package com.griffith.gas.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +13,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,13 +24,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
 
-//Settings function calculating miles and km/h, slider and a close button
+//Settings function setting threshold
 @Composable
 fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
-    var useMiles by remember { mutableStateOf(false) }
     var sprintThreshold by remember { mutableStateOf(threshold.toFloat()) }
-    val shownValue = if (useMiles) sprintThreshold / 1.609 else sprintThreshold.toDouble()
-    val unit = if (useMiles) "mph" else "km/h"
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -40,7 +35,7 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(text = "Settings", style = MaterialTheme.typography.headlineLarge)
-        InfoRow(label = "Set your highest speed", value = "${"%.1f".format(shownValue)} $unit")
+        InfoRow(label = "Set your highest speed", value = "${sprintThreshold.toInt()} km/h")
         Slider(
             value = sprintThreshold,
             onValueChange = { sprintThreshold = it },
@@ -48,18 +43,6 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
             steps = 24,
             modifier = Modifier.fillMaxWidth()
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "Use Miles")
-            Switch(
-                checked = useMiles,
-                onCheckedChange = { useMiles = it }
-            )
-        }
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = { onCloseClick(sprintThreshold.toInt()) }
