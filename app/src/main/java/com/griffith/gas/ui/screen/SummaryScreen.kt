@@ -1,7 +1,9 @@
 package com.griffith.gas.ui.screen
 
 import android.content.Intent
+import android.service.autofill.Validators.and
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,8 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
@@ -84,6 +89,8 @@ fun SummaryScreen(
             text = "Summary", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
+        // Distance, Duration and Average Speed cards
+        HighlightFirst(distance = distance, durationText = durationString, average = average)
         // peak, Fatigue Point (Amber Colour) Grids
         HighlightSecond(peakSpeed = peakSpeed, fatiguePoint = fatiguePoint)
         // Sprints, High Speed Running, Steps, Direction Changes grids
@@ -93,14 +100,8 @@ fun SummaryScreen(
             steps = steps,
             changeOfDirection = changeOfDirection
         )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(text = "Speed Graph Coming soon")
-        }
+        // Canvas Speed Graph
+        SpeedGraphCard(samples = samples, highSpeedThreshold = highSpeedThreshold)
         //Share button, intent to share data with other apps and Back home button
         SummaryButtons(
             onShareClick = {
@@ -145,6 +146,41 @@ fun SummaryScreen(
 
 @Composable
 private fun HighlightFirst(distance: String, durationText: String, average: String) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Total distance", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = distance,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.displayMedium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                StatTile(
+                    label = "Duration",
+                    value = durationText,
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    label = "Avg Speed",
+                    value = average,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -166,6 +202,21 @@ private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
 
 @Composable
 private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("Speed over time", fontWeight = FontWeight.Bold)
+            Canvas(modifier = Modifier.fillMaxWidth().height(160.dp)) {
+
+            }
+        }
+    }
 }
 
 @Composable
