@@ -344,7 +344,7 @@ private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSp
 fun StatTile(
     label: String,
     value: String,
-    unit: String,
+    unit: String = "",
     modifier: Modifier = Modifier,
     valueColor: Color = MaterialTheme.colorScheme.onSurface
 ) {

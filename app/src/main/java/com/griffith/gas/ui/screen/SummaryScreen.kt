@@ -1,9 +1,7 @@
 package com.griffith.gas.ui.screen
 
 import android.content.Intent
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +21,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -75,7 +72,6 @@ fun SummaryScreen(
     val context = LocalContext.current
     val message = "Share your session metrics"
     var showConfirm by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
     Column(
         modifier = Modifier
@@ -88,43 +84,15 @@ fun SummaryScreen(
             text = "Summary", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .animateContentSize()
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                //placeholders
-                InfoRow(label = "Distance", value = distance)
-                InfoRow(label = "Duration", value = durationString)
-                InfoRow(label = "Peak Speed", value = peakSpeed)
-                InfoRow(label = "Average Speed", value = average)
-                InfoRow(label = "Fatigue Point", value = fatiguePoint)
-                InfoRow(label = "Sprints Count", value = "$sprints")
-                InfoRow(label = "Steps", value = "$steps")
-                if (expanded) {
-                    //placeholders
-                    Text(
-                        style = MaterialTheme.typography.labelSmall,
-                        text = "Tap to close it"
-                    )
-                    InfoRow(label = "Distance on High Speed", value = highSpeedRunning)
-                    InfoRow(label = "Changes Of Direction", value = "$changeOfDirection")
-                } else {
-                    Text(
-                        modifier = Modifier
-                            .padding(top = 8.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelSmall,
-                        text = "Tap for details"
-                    )
-                }
-            }
-        }
+        // peak, Fatigue Point (Amber Colour) Grids
+        HighlightSecond(peakSpeed = peakSpeed, fatiguePoint = fatiguePoint)
+        // Sprints, High Speed Running, Steps, Direction Changes grids
+        StatsGrid(
+            sprints = sprints,
+            highSpeedRunning = highSpeedRunning,
+            steps = steps,
+            changeOfDirection = changeOfDirection
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -174,14 +142,68 @@ fun SummaryScreen(
         }
     }
 }
+
 @Composable
-private fun HighlightFirst(distance: String, durationText: String, average: String) {}
+private fun HighlightFirst(distance: String, durationText: String, average: String) {
+}
+
 @Composable
-private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {}
+private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile(
+            label = "Peak Speed",
+            value = peakSpeed,
+            modifier = Modifier.weight(1f)
+        )
+        StatTile(
+            label = "Fatigue Point",
+            value = fatiguePoint,
+            valueColor = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
 @Composable
-private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {}
+private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
+}
+
 @Composable
-private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, changeOfDirection: Int) {}
+private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, changeOfDirection: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            StatTile(
+                label = "Sprints",
+                value = "$sprints",
+                modifier = Modifier.weight(1f)
+            )
+            StatTile(
+                label = "High speed distance",
+                value = highSpeedRunning,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            StatTile(
+                label = "Steps",
+                value = "$steps",
+                modifier = Modifier.weight(1f)
+            )
+            StatTile(
+                label = "Direction changes",
+                value = "$changeOfDirection",
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
 @Composable
 private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -191,7 +213,7 @@ private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         {
             Icon(imageVector = Icons.Default.Share, contentDescription = "Share icon")
