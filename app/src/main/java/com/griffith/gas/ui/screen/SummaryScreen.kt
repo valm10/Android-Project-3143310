@@ -138,7 +138,7 @@ fun SummaryScreen(
             onShareClick = {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, putExtra(Intent.EXTRA_TEXT, message))
+                    putExtra(Intent.EXTRA_TEXT, message)
                 }
                 context.startActivity(Intent.createChooser(share, "Share with"))
             },

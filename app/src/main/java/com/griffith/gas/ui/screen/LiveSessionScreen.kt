@@ -341,7 +341,7 @@ private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSp
 
 // Reusable tile for the stats
 @Composable
-private fun StatTile(
+fun StatTile(
     label: String,
     value: String,
     unit: String,
