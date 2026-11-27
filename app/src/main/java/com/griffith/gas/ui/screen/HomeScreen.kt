@@ -57,6 +57,7 @@ fun HomeScreen(
         SavedSessionsCard()
     }
 }
+
 // App Title, Logo and Subtitle
 @Composable
 private fun LogoHeader() {
@@ -81,6 +82,7 @@ private fun LogoHeader() {
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
+
 // App Buttons
 @Composable
 private fun HomeButtons(
@@ -113,6 +115,7 @@ private fun HomeButtons(
         Text("Settings")
     }
 }
+
 // Card from past sessions
 @Composable
 private fun SavedSessionsCard() {

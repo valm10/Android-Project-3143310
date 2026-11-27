@@ -1,8 +1,6 @@
 package com.griffith.gas.ui.screen
 
 import android.Manifest
-import android.R.id.primary
-
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -63,6 +61,7 @@ import com.griffith.gas.ui.theme.GasTheme
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
+
 // Records a session with a timer, GPS speed and distance, steps and direction changes
 @Composable
 fun LiveSessionScreen(
@@ -75,7 +74,7 @@ fun LiveSessionScreen(
     LaunchedEffect(Unit) { sessionViewModel.reset() }
 
     val context = LocalContext.current
-   // High speed threshold from Settings
+    // High speed threshold from Settings
     val highSpeedThreshold = remember {
         context.getSharedPreferences("gas_settings", Context.MODE_PRIVATE).getInt("threshold", 20)
     }
@@ -311,6 +310,7 @@ private fun TimerDisplay(timeText: String, color: Color) {
 // Current speed, distance and peak speed. Takes m/s and metres, shows km/h and km.
 @Composable
 private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSpeedThreshold: Int) {
+// Green at or above the threshold, amber below
     val speedColor = if (speedMs * 3.6f >= highSpeedThreshold) {
         MaterialTheme.colorScheme.primary
     } else {
@@ -338,6 +338,7 @@ private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSp
         )
     }
 }
+
 // Reusable tile for the stats
 @Composable
 private fun StatTile(
@@ -346,7 +347,6 @@ private fun StatTile(
     unit: String,
     modifier: Modifier = Modifier,
     valueColor: Color = MaterialTheme.colorScheme.onSurface
-// Green at or above the threshold, amber below
 ) {
     Card(
         modifier = modifier,

@@ -1,7 +1,9 @@
 package com.griffith.gas.ui.screen
 
+import android.R.attr.duration
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
+import android.service.autofill.Validators.and
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -82,6 +84,8 @@ fun AppNavigation() {
 
             // Display Metrics
             SummaryScreen(
+                samples = sessionViewModel.samples,
+                highSpeedThreshold = highSpeedThreshold,
                 duration = durationSeconds,
                 distance = "%.2f km".format(totalDistanceM / 1000),
                 peakSpeed = "%.1f km/h".format(peakSpeedMs * 3.6f),

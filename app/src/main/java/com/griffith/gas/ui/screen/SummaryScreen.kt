@@ -2,6 +2,7 @@ package com.griffith.gas.ui.screen
 
 import android.content.Intent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,15 +15,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +56,8 @@ fun InfoRow(label: String, value: String) {
 //Arrange data and display in a column
 @Composable
 fun SummaryScreen(
+    samples: List<Sample>,
+    highSpeedThreshold: Int,
     peakSpeed: String,
     distance: String,
     sprints: Int,
@@ -127,30 +133,17 @@ fun SummaryScreen(
         ) {
             Text(text = "Speed Graph Coming soon")
         }
-        //Share button, intent to share data with other apps
-        Button(
-            onClick = {
+        //Share button, intent to share data with other apps and Back home button
+        SummaryButtons(
+            onShareClick = {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, message)
+                    putExtra(Intent.EXTRA_TEXT, putExtra(Intent.EXTRA_TEXT, message))
                 }
                 context.startActivity(Intent.createChooser(share, "Share with"))
             },
-            modifier = Modifier.fillMaxWidth()
+            onBackClick = { showConfirm = true }
         )
-        {
-            Icon(imageVector = Icons.Default.Share, contentDescription = "Share icon")
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Share")
-        }
-        Button(
-            onClick = { showConfirm = true },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(imageVector = Icons.Default.Home, contentDescription = "Home Button")
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Back Home")
-        }
         if (showConfirm) {
             AlertDialog(
                 onDismissRequest = { showConfirm = false },
@@ -181,6 +174,46 @@ fun SummaryScreen(
         }
     }
 }
+@Composable
+private fun HighlightFirst(distance: String, durationText: String, average: String) {}
+@Composable
+private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {}
+@Composable
+private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {}
+@Composable
+private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, changeOfDirection: Int) {}
+@Composable
+private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        //Share button, intent to share data with other apps
+        Button(
+            onClick = onShareClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp)
+        )
+        {
+            Icon(imageVector = Icons.Default.Share, contentDescription = "Share icon")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Share")
+        }
+        OutlinedButton(
+            onClick = onBackClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
+        ) {
+            Icon(imageVector = Icons.Default.Home, contentDescription = "Home Button")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Back Home")
+        }
+    }
+}
+
 
 //Preview of Summary
 @Composable
@@ -188,6 +221,8 @@ fun SummaryScreen(
 fun SummaryScreenPreview() {
     GasTheme {
         SummaryScreen(
+            samples = emptyList(),
+            highSpeedThreshold = 20,
             peakSpeed = "0 km/h",
             distance = "0 m",
             sprints = 0,
