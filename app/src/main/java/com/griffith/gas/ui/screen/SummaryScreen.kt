@@ -1,11 +1,9 @@
 package com.griffith.gas.ui.screen
 
 import android.content.Intent
-import android.service.autofill.Validators.and
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -94,14 +96,14 @@ fun SummaryScreen(
         // peak, Fatigue Point (Amber Colour) Grids
         HighlightSecond(peakSpeed = peakSpeed, fatiguePoint = fatiguePoint)
         // Sprints, High Speed Running, Steps, Direction Changes grids
+        // Canvas Speed Graph
+        SpeedGraphCard(samples = samples, highSpeedThreshold = highSpeedThreshold)
         StatsGrid(
             sprints = sprints,
             highSpeedRunning = highSpeedRunning,
             steps = steps,
             changeOfDirection = changeOfDirection
         )
-        // Canvas Speed Graph
-        SpeedGraphCard(samples = samples, highSpeedThreshold = highSpeedThreshold)
         //Share button, intent to share data with other apps and Back home button
         SummaryButtons(
             onShareClick = {
@@ -156,7 +158,11 @@ private fun HighlightFirst(distance: String, durationText: String, average: Stri
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Total distance", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+            Text(
+                "Total distance",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium
+            )
             Text(
                 text = distance,
                 color = MaterialTheme.colorScheme.primary,
@@ -208,12 +214,38 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
-        Column(modifier = Modifier.padding(16.dp),
+        Column(
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("Speed over time", fontWeight = FontWeight.Bold)
-            Canvas(modifier = Modifier.fillMaxWidth().height(160.dp)) {
-
+            val lineColor = MaterialTheme.colorScheme.primary
+            val thresholdColor = MaterialTheme.colorScheme.tertiary
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(160.dp)) {
+                if (samples.size < 2) return@Canvas
+                val thresholdMs = highSpeedThreshold / 3.6f
+                val maxSpeedMs = samples.maxOf { it.speedMs }.coerceAtLeast(thresholdMs)
+                val path = Path()
+                samples.forEachIndexed { i, sample ->
+                    val x = size.width * i / (samples.size - 1)
+                    val y = size.height - (sample.speedMs / maxSpeedMs) * size.height
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                val h = size.height - (thresholdMs / maxSpeedMs) * size.height
+                drawLine(
+                    color = thresholdColor,
+                    start = Offset(0f, h),
+                    end = Offset(size.width, h),
+                    strokeWidth = 2f,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
+                )
+                drawPath(
+                    path,
+                    color = lineColor,
+                    style = Stroke(width = 4f)
+                )
             }
         }
     }
@@ -294,7 +326,7 @@ private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
 fun SummaryScreenPreview() {
     GasTheme {
         SummaryScreen(
-            samples = emptyList(),
+            samples = List(60) { Sample(it, (it % 20).toFloat(), it * 3f) },
             highSpeedThreshold = 20,
             peakSpeed = "0 km/h",
             distance = "0 m",
