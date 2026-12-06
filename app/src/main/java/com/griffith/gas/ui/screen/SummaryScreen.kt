@@ -73,6 +73,7 @@ fun SummaryScreen(
     changeOfDirection: Int,
     onBackClick: () -> Unit
 ) {
+    // Convert the duration from total seconds into minutes and remaining seconds.
     val mins = duration / 60
     val secs = duration % 60
     val durationString = "%02d:%02d".format(mins, secs)
@@ -87,6 +88,7 @@ fun SummaryScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Screen heading at the top
         Text(
             text = "Summary", style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -115,6 +117,7 @@ fun SummaryScreen(
             },
             onBackClick = { showConfirm = true }
         )
+        // Only create the dialog when the user has requested to leave the summary screen.
         if (showConfirm) {
             AlertDialog(
                 onDismissRequest = { showConfirm = false },
@@ -146,6 +149,7 @@ fun SummaryScreen(
     }
 }
 
+// Card containing the three most important metrics: total distance, duration, and average speed.
 @Composable
 private fun HighlightFirst(distance: String, durationText: String, average: String) {
     Card(
@@ -158,6 +162,7 @@ private fun HighlightFirst(distance: String, durationText: String, average: Stri
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Total distance as the primary value in this card.
             Text(
                 "Total distance",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -170,6 +175,7 @@ private fun HighlightFirst(distance: String, durationText: String, average: Stri
                 style = MaterialTheme.typography.displayMedium,
                 modifier = Modifier.fillMaxWidth(),
             )
+            // Place duration and average speed side by side, giving each tile equal width.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -177,18 +183,18 @@ private fun HighlightFirst(distance: String, durationText: String, average: Stri
                 StatTile(
                     label = "Duration",
                     value = durationText,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(0.5f)
                 )
                 StatTile(
                     label = "Avg Speed",
                     value = average,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(0.5f)
                 )
             }
         }
     }
 }
-
+// Display peak speed and fatigue point in statistic tiles.
 @Composable
 private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -205,7 +211,7 @@ private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
         )
     }
 }
-
+// Card draws recorded speed samples and the high speed threshold line.
 @Composable
 private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
     Card(
@@ -221,19 +227,37 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
             Text("Speed over time", fontWeight = FontWeight.Bold)
             val lineColor = MaterialTheme.colorScheme.primary
             val thresholdColor = MaterialTheme.colorScheme.tertiary
+            val gridColor = MaterialTheme.colorScheme.outline
+            // Drawing area for the speed graph using Canvas.
             Canvas(modifier = Modifier
                 .fillMaxWidth()
                 .height(160.dp)) {
+                // Graph needs at least 2 samples
                 if (samples.size < 2) return@Canvas
+                // Drawn three horizontal guide lines
+                repeat (3) { n ->
+                    val gy = size.height * (n + 1) / 4
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(0f, gy),
+                        end = Offset(size.height, gy),
+                        strokeWidth = 1f
+                    )
+                }
+                // Convert the threshold from kilometres per hour to metres per second.
                 val thresholdMs = highSpeedThreshold / 3.6f
+                // Highest recorded speed as the graph scale
                 val maxSpeedMs = samples.maxOf { it.speedMs }.coerceAtLeast(thresholdMs)
+                // Samples index to an x and its speed to y.
                 val path = Path()
                 samples.forEachIndexed { i, sample ->
                     val x = size.width * i / (samples.size - 1)
                     val y = size.height - (sample.speedMs / maxSpeedMs) * size.height
                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
+                // // Calculate the position of the high speed threshold.
                 val h = size.height - (thresholdMs / maxSpeedMs) * size.height
+                // Draw the threshold line horizontally
                 drawLine(
                     color = thresholdColor,
                     start = Offset(0f, h),
@@ -241,6 +265,7 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
                     strokeWidth = 2f,
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
                 )
+                // Draw the speed values as a continuous line over the graph.
                 drawPath(
                     path,
                     color = lineColor,
@@ -250,7 +275,7 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
         }
     }
 }
-
+// Arrange sprint, high speed distance, step, and direction change metrics in a row grid. (Reuse StatTile)
 @Composable
 private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, changeOfDirection: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -286,7 +311,7 @@ private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, change
         }
     }
 }
-
+// Share and Back Home buttons
 @Composable
 private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -303,6 +328,7 @@ private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {
             Spacer(modifier = Modifier.width(8.dp))
             Text("Share")
         }
+        // Back Home action handled by main function
         OutlinedButton(
             onClick = onBackClick,
             modifier = Modifier

@@ -81,7 +81,7 @@ private fun MoreSettingsCard() {
         }
     }
 }
-
+// Close Button for settings
 @Composable
 private fun CloseButton(onCloseClick: () -> Unit) {
     Button(
