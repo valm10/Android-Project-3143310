@@ -1,10 +1,9 @@
 package com.griffith.gas.ui.screen
 
-import android.R.attr.duration
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
-import android.service.autofill.Validators.and
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -13,9 +12,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.griffith.gas.SettingsActivity
+import com.griffith.gas.data.SessionDao
+import com.griffith.gas.data.SessionEntity
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(sessionDao: SessionDao) {
     val context = LocalContext.current
     val navControl = rememberNavController()
     val sessionViewModel: SessionViewModel = viewModel()
@@ -74,14 +75,32 @@ fun AppNavigation() {
             val completeBlockDistancesM = blockDistancesM.take(durationSeconds / blockSeconds)
             // Calculate fatigue block number
             val fatigueBlockNumber = fatigueBlockIndex(completeBlockDistancesM)
-            val fatiguePointCalc = if (fatigueBlockNumber >= 0) {
-                val startSecond = fatigueBlockNumber * blockSeconds
-                "%02d:%02d".format(startSecond / 60, startSecond % 60)
+            // Calculate fatigue point in seconds
+            val fatigueSecond = if (fatigueBlockNumber >= 0) fatigueBlockNumber * blockSeconds else -1
+            // Format fatigue point
+            val fatiguePointCalc = if (fatigueSecond >= 0) {
+                "%02d:%02d".format(fatigueSecond / 60, fatigueSecond % 60)
             } else {
                 "None"
             }
-
-
+            // Save Data in a block
+            LaunchedEffect(Unit) {
+                if (!sessionViewModel.savedThisSession) {
+                    sessionViewModel.savedThisSession = true
+                    sessionDao.insert(SessionEntity(
+                        startedAt = System.currentTimeMillis() - durationSeconds * 1000L,
+                        durationSeconds = durationSeconds,
+                        distanceMeters = totalDistanceM,
+                        peakSpeedMs = peakSpeedMs,
+                        averageSpeedMs = averageSpeedKmh / 3.6f,
+                        sprints = sprintCount,
+                        highSpeedDistanceMeters = highSpeedDistanceM,
+                        fatigueSecond = fatigueSecond,
+                        steps = sessionViewModel.steps,
+                        directionChanges = sessionViewModel.changeOfDirection
+                    ))
+                }
+            }
             // Display Metrics
             SummaryScreen(
                 samples = sessionViewModel.samples,
