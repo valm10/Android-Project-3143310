@@ -4,6 +4,9 @@ import android.content.Context.MODE_PRIVATE
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -23,7 +26,9 @@ fun AppNavigation(sessionDao: SessionDao) {
     NavHost(navController = navControl, startDestination = "home") {
         //Navigation button
         composable("home") {
+            val sessions by remember { sessionDao.getAll() }.collectAsState(initial = emptyList())
             HomeScreen(
+                sessions = sessions,
                 onStartClick = { navControl.navigate("liveSession") },
                 // Settings button carries value to next screen (threshold)
                 onSettingsClick = {
@@ -71,12 +76,14 @@ fun AppNavigation(sessionDao: SessionDao) {
             // Fatigue
             // block length in seconds, 10 for testing, 5 minutes for real sessions
             val blockSeconds = 10
-            val blockDistancesM = highSpeedPerBlock(sessionViewModel.samples, blockSeconds, highSpeedThreshold)
+            val blockDistancesM =
+                highSpeedPerBlock(sessionViewModel.samples, blockSeconds, highSpeedThreshold)
             val completeBlockDistancesM = blockDistancesM.take(durationSeconds / blockSeconds)
             // Calculate fatigue block number
             val fatigueBlockNumber = fatigueBlockIndex(completeBlockDistancesM)
             // Calculate fatigue point in seconds
-            val fatigueSecond = if (fatigueBlockNumber >= 0) fatigueBlockNumber * blockSeconds else -1
+            val fatigueSecond =
+                if (fatigueBlockNumber >= 0) fatigueBlockNumber * blockSeconds else -1
             // Format fatigue point
             val fatiguePointCalc = if (fatigueSecond >= 0) {
                 "%02d:%02d".format(fatigueSecond / 60, fatigueSecond % 60)
@@ -87,18 +94,20 @@ fun AppNavigation(sessionDao: SessionDao) {
             LaunchedEffect(Unit) {
                 if (!sessionViewModel.savedThisSession) {
                     sessionViewModel.savedThisSession = true
-                    sessionDao.insert(SessionEntity(
-                        startedAt = System.currentTimeMillis() - durationSeconds * 1000L,
-                        durationSeconds = durationSeconds,
-                        distanceMeters = totalDistanceM,
-                        peakSpeedMs = peakSpeedMs,
-                        averageSpeedMs = averageSpeedKmh / 3.6f,
-                        sprints = sprintCount,
-                        highSpeedDistanceMeters = highSpeedDistanceM,
-                        fatigueSecond = fatigueSecond,
-                        steps = sessionViewModel.steps,
-                        directionChanges = sessionViewModel.changeOfDirection
-                    ))
+                    sessionDao.insert(
+                        SessionEntity(
+                            startedAt = System.currentTimeMillis() - durationSeconds * 1000L,
+                            durationSeconds = durationSeconds,
+                            distanceMeters = totalDistanceM,
+                            peakSpeedMs = peakSpeedMs,
+                            averageSpeedMs = averageSpeedKmh / 3.6f,
+                            sprints = sprintCount,
+                            highSpeedDistanceMeters = highSpeedDistanceM,
+                            fatigueSecond = fatigueSecond,
+                            steps = sessionViewModel.steps,
+                            directionChanges = sessionViewModel.changeOfDirection
+                        )
+                    )
                 }
             }
             // Display Metrics

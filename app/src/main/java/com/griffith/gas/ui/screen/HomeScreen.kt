@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,6 +23,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,11 +39,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.griffith.gas.R
+import com.griffith.gas.data.SessionEntity
 import com.griffith.gas.ui.theme.GasTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 //Home Screen function
 @Composable
 fun HomeScreen(
+    sessions: List<SessionEntity>,
     onStartClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
@@ -54,7 +64,7 @@ fun HomeScreen(
             onStartClick = { onStartClick() },
             onSettingsClick = { onSettingsClick() }
         )
-        SavedSessionsCard()
+        SavedSessionsList(sessions = sessions, modifier = Modifier.weight(1f))
     }
 }
 
@@ -118,14 +128,63 @@ private fun HomeButtons(
 
 // Card from past sessions
 @Composable
-private fun SavedSessionsCard() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center
+private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier = Modifier) {
+    if (sessions.isEmpty()) {
+        Box(
+            modifier = modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = "No saved sessions")
+        }
+    } else {
+        LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(sessions, key = { it.id }) { session ->
+                SessionCard(session)
+            }
+        }
+    }
+}
+
+// Card for each Saved session
+@Composable
+private fun SessionCard(session: SessionEntity) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Text(text = "Saved Sessions Coming soon...")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    fontWeight = FontWeight.Bold,
+                    text = SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(
+                        Date(session.startedAt)
+                    )
+                )
+                Text(
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "${"%.2f km".format(session.distanceMeters / 1000)} · ${
+                        "%02d:%02d".format(
+                            session.durationSeconds / 60,
+                            session.durationSeconds % 60
+                        )
+                    }"
+                )
+            }
+            Text(
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.ExtraBold,
+                text = "%.1f km/h".format(session.peakSpeedMs * 3.6f)
+            )
+        }
     }
 }
 
@@ -135,6 +194,32 @@ private fun SavedSessionsCard() {
 fun HomeScreenPreview() {
     GasTheme {
         HomeScreen(
+            sessions = listOf(
+                SessionEntity(
+                    startedAt = System.currentTimeMillis(),
+                    durationSeconds = 1800,
+                    distanceMeters = 4200f,
+                    peakSpeedMs = 7.5f,
+                    averageSpeedMs = 2.3f,
+                    sprints = 2,
+                    highSpeedDistanceMeters = 3000f,
+                    fatigueSecond = 1,
+                    steps = 1,
+                    directionChanges = 1
+                ),
+                SessionEntity(
+                    startedAt = System.currentTimeMillis() - 86_400_000L,
+                    durationSeconds = 1800,
+                    distanceMeters = 4200f,
+                    peakSpeedMs = 7.5f,
+                    averageSpeedMs = 2.3f,
+                    sprints = 2,
+                    highSpeedDistanceMeters = 3000f,
+                    fatigueSecond = 1,
+                    steps = 1,
+                    directionChanges = 1
+                )
+            ),
             onStartClick = { },
             onSettingsClick = { }
         )
