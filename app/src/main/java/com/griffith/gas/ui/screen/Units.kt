@@ -16,3 +16,35 @@ fun distanceText(meters: Float, useMph: Boolean): String {
         return "%.2f km".format(meters / 1000)
     }
 }
+
+fun speedValue(speedMs: Float, useMph: Boolean): Float {
+    if (useMph) {
+        return speedMs * 2.23694f
+    } else {
+        return speedMs * 3.6f
+    }
+}
+
+fun distanceValue(meters: Float, useMph: Boolean): Float {
+    if (useMph) {
+        return meters / 1609.34f
+    } else {
+        return meters / 1000f
+    }
+}
+
+fun distanceLabel(useMph: Boolean): String {
+    if (useMph) {
+        return "mi"
+    } else {
+        return "km"
+    }
+}
+
+fun speedLabel(useMph: Boolean): String {
+    if (useMph) {
+        return "mph"
+    } else {
+        return "km/h"
+    }
+}

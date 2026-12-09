@@ -78,6 +78,9 @@ fun LiveSessionScreen(
     val highSpeedThreshold = remember {
         context.getSharedPreferences("gas_settings", Context.MODE_PRIVATE).getInt("threshold", 20)
     }
+    val useMph = remember {
+        context.getSharedPreferences("gas_settings", Context.MODE_PRIVATE).getBoolean("useMph", false)
+    }
 
     // Phone's sensor service.
     val sensorManager =
@@ -251,6 +254,7 @@ fun LiveSessionScreen(
         TimerDisplay(timeText = timeText, color = statusColor)
 
         StatsSection(
+            useMph = useMph,
             speedMs = speedMs,
             distanceM = distanceM,
             peakMs = peakMs,
@@ -309,7 +313,7 @@ private fun TimerDisplay(timeText: String, color: Color) {
 
 // Current speed, distance and peak speed. Takes m/s and metres, shows km/h and km.
 @Composable
-private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSpeedThreshold: Int) {
+private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSpeedThreshold: Int, useMph: Boolean) {
 // Green at or above the threshold, amber below
     val speedColor = if (speedMs * 3.6f >= highSpeedThreshold) {
         MaterialTheme.colorScheme.primary
@@ -320,20 +324,20 @@ private fun StatsSection(speedMs: Float, distanceM: Float, peakMs: Float, highSp
         StatTile(
             label = "Speed",
             valueColor = speedColor,
-            value = "%.1f".format(speedMs * 3.6f),
-            unit = "km/h",
+            value = "%.1f".format(speedValue(speedMs, useMph)),
+            unit = speedLabel(useMph),
             modifier = Modifier.weight(1f)
         )
         StatTile(
             label = "Distance",
-            value = "%.2f".format(distanceM / 1000f),
-            unit = "km",
+            value = "%.2f".format(distanceValue(distanceM, useMph)),
+            unit = distanceLabel(useMph),
             modifier = Modifier.weight(1f)
         )
         StatTile(
             label = "Peak",
-            value = "%.1f".format(peakMs * 3.6f),
-            unit = "km/h",
+            value = "%.1f".format(speedValue(peakMs, useMph)),
+            speedLabel(useMph),
             modifier = Modifier.weight(1f)
         )
     }
