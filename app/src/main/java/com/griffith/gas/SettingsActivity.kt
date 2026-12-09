@@ -12,12 +12,14 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val threshold = intent.getIntExtra("threshold", 20)
+        val miles = intent.getBooleanExtra("useMph", false)
         setContent {
             GasTheme {
-                SettingsScreen(threshold = threshold, onCloseClick = { newThreshold ->
+                SettingsScreen(threshold = threshold, useMph = miles, onCloseClick = { newThreshold, newMiles ->
                     // Saving Settings to Shared Preferences
                     getSharedPreferences("gas_settings", MODE_PRIVATE).edit()
-                        .putInt("threshold", newThreshold).apply()
+                        .putInt("threshold", newThreshold)
+                        .putBoolean("useMph", newMiles).apply()
                     finish()
                 })
             }

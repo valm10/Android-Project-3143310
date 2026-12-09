@@ -2,6 +2,7 @@ package com.griffith.gas.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,10 +28,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.griffith.gas.ui.theme.GasTheme
 import androidx.compose.material3.Button
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
 
 @Composable
 // Settings Screen with reusable cards, close button
-fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
+fun SettingsScreen(threshold: Int, useMph: Boolean, onCloseClick: (Int, Boolean) -> Unit) {
+    var mph by remember { mutableStateOf(useMph) }
     var sprintThreshold by remember { mutableStateOf(threshold.toFloat()) }
     Column(
         modifier = Modifier
@@ -41,8 +45,8 @@ fun SettingsScreen(threshold: Int, onCloseClick: (Int) -> Unit) {
     ) {
         Text(text = "Settings", style = MaterialTheme.typography.headlineLarge)
         ThresholdCard(threshold = sprintThreshold, onThresholdChange = { sprintThreshold = it })
-        MoreSettingsCard()
-        CloseButton(onCloseClick = { onCloseClick(sprintThreshold.toInt()) })
+        SpeedUnitCard(useMph = mph, onUseMphChange = { mph = it })
+        CloseButton(onCloseClick = { onCloseClick(sprintThreshold.toInt(), mph)})
     }
 }
 
@@ -71,14 +75,24 @@ private fun ThresholdCard(threshold: Float, onThresholdChange: (Float) -> Unit) 
 }
 
 @Composable
-private fun MoreSettingsCard() {
-    // More Settings Empty Columns
+private fun SpeedUnitCard(useMph: Boolean, onUseMphChange: (Boolean) -> Unit) {
+    // Switch between speed units (miles or kilometres)
     SettingCard(
-        title = "More Settings",
-        description = "Coming soon...",
+        title = "Speed Unit converter",
+        description = "Choose km/h or mph"
     ) {
         Column {
-        }
+            Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                if (!useMph) {
+                    Text(text = "Kilometers", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+                } else {
+                    Text(text = "Miles", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+                }
+                Switch(
+                    checked = useMph,
+                    onCheckedChange = onUseMphChange
+                )
+        } }
     }
 }
 // Close Button for settings
@@ -106,6 +120,6 @@ private fun CloseButton(onCloseClick: () -> Unit) {
 @Composable
 fun SettingsScreenPreview() {
     GasTheme {
-        SettingsScreen(threshold = 20, onCloseClick = { _ -> })
+        SettingsScreen(threshold = 20, useMph = false, onCloseClick = { _, _ -> })
     }
 }

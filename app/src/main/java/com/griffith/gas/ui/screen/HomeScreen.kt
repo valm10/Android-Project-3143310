@@ -183,7 +183,11 @@ private fun SessionCard(session: SessionEntity, previous: SessionEntity?) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PerformanceArrow("Dist", session.distanceMeters, previous?.distanceMeters)
                     PerformanceArrow("Peak", session.peakSpeedMs, previous?.peakSpeedMs)
-                    PerformanceArrow("Sprints", session.sprints.toFloat(), previous?.sprints?.toFloat())
+                    PerformanceArrow(
+                        "Sprints",
+                        session.sprints.toFloat(),
+                        previous?.sprints?.toFloat()
+                    )
                 }
             }
             Text(
@@ -211,8 +215,10 @@ private fun PerformanceArrow(label: String, current: Float, previous: Float?) {
                 contentDescription = "Arrow performance",
                 modifier = Modifier.size(16.dp)
             )
-            Text(text = label,
-                style = MaterialTheme.typography.labelSmall)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall
+            )
         }
     }
 }

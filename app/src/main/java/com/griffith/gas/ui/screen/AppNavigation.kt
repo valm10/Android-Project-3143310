@@ -34,8 +34,10 @@ fun AppNavigation(sessionDao: SessionDao) {
                 onSettingsClick = {
                     val prefs = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
                     val saved = prefs.getInt("threshold", 20)
+                    val miles = prefs.getBoolean("useMph", false)
                     val i = Intent(context, SettingsActivity::class.java)
                     i.putExtra("threshold", saved)
+                    i.putExtra("useMph", miles)
                     context.startActivity(i)
                 }
             )
