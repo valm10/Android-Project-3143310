@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -138,8 +140,8 @@ private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier 
         }
     } else {
         LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(sessions, key = { it.id }) { session ->
-                SessionCard(session)
+            itemsIndexed(sessions, key = { _, s -> s.id }) { index, session ->
+                SessionCard(session, previous = sessions.getOrNull(index + 1))
             }
         }
     }
@@ -147,7 +149,7 @@ private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier 
 
 // Card for each Saved session
 @Composable
-private fun SessionCard(session: SessionEntity) {
+private fun SessionCard(session: SessionEntity, previous: SessionEntity?) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -178,12 +180,39 @@ private fun SessionCard(session: SessionEntity) {
                         )
                     }"
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PerformanceArrow("Dist", session.distanceMeters, previous?.distanceMeters)
+                    PerformanceArrow("Peak", session.peakSpeedMs, previous?.peakSpeedMs)
+                    PerformanceArrow("Sprints", session.sprints.toFloat(), previous?.sprints?.toFloat())
+                }
             }
             Text(
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.ExtraBold,
                 text = "%.1f km/h".format(session.peakSpeedMs * 3.6f)
             )
+        }
+    }
+}
+
+// Performance Arrows (Up and Down)
+@Composable
+private fun PerformanceArrow(label: String, current: Float, previous: Float?) {
+    if (previous == null || previous == current) {
+        return
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val isUp = current > previous
+            Icon(
+                imageVector = if (isUp) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                tint = if (isUp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                contentDescription = "Arrow performance",
+                modifier = Modifier.size(16.dp)
+            )
+            Text(text = label,
+                style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -198,10 +227,10 @@ fun HomeScreenPreview() {
                 SessionEntity(
                     startedAt = System.currentTimeMillis(),
                     durationSeconds = 1800,
-                    distanceMeters = 4200f,
-                    peakSpeedMs = 7.5f,
+                    distanceMeters = 5000f,
+                    peakSpeedMs = 6.5f,
                     averageSpeedMs = 2.3f,
-                    sprints = 2,
+                    sprints = 3,
                     highSpeedDistanceMeters = 3000f,
                     fatigueSecond = 1,
                     steps = 1,
