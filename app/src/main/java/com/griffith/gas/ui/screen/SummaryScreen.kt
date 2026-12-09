@@ -194,6 +194,7 @@ private fun HighlightFirst(distance: String, durationText: String, average: Stri
         }
     }
 }
+
 // Display peak speed and fatigue point in statistic tiles.
 @Composable
 private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
@@ -211,6 +212,7 @@ private fun HighlightSecond(peakSpeed: String, fatiguePoint: String) {
         )
     }
 }
+
 // Card draws recorded speed samples and the high speed threshold line.
 @Composable
 private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
@@ -229,13 +231,15 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
             val thresholdColor = MaterialTheme.colorScheme.tertiary
             val gridColor = MaterialTheme.colorScheme.outline
             // Drawing area for the speed graph using Canvas.
-            Canvas(modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+            ) {
                 // Graph needs at least 2 samples
                 if (samples.size < 2) return@Canvas
                 // Drawn three horizontal guide lines
-                repeat (3) { n ->
+                repeat(3) { n ->
                     val gy = size.height * (n + 1) / 4
                     drawLine(
                         color = gridColor,
@@ -275,6 +279,7 @@ private fun SpeedGraphCard(samples: List<Sample>, highSpeedThreshold: Int) {
         }
     }
 }
+
 // Arrange sprint, high speed distance, step, and direction change metrics in a row grid. (Reuse StatTile)
 @Composable
 private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, changeOfDirection: Int) {
@@ -311,6 +316,7 @@ private fun StatsGrid(sprints: Int, highSpeedRunning: String, steps: Int, change
         }
     }
 }
+
 // Share and Back Home buttons
 @Composable
 private fun SummaryButtons(onShareClick: () -> Unit, onBackClick: () -> Unit) {

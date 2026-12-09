@@ -71,6 +71,8 @@ fun AppNavigation(sessionDao: SessionDao) {
             val settingsStore = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
             // threshold value
             val highSpeedThreshold = settingsStore.getInt("threshold", 20)
+            // switch value
+            val useMph = settingsStore.getBoolean("useMph", false)
             // High Speed Running in meters
             val highSpeedDistanceM = highSpeedDistance(sessionViewModel.samples, highSpeedThreshold)
             // Sprint
@@ -117,9 +119,9 @@ fun AppNavigation(sessionDao: SessionDao) {
                 samples = sessionViewModel.samples,
                 highSpeedThreshold = highSpeedThreshold,
                 duration = durationSeconds,
-                distance = "%.2f km".format(totalDistanceM / 1000),
-                peakSpeed = "%.1f km/h".format(peakSpeedMs * 3.6f),
-                average = "%.1f km/h".format(averageSpeedKmh),
+                distance = distanceText(totalDistanceM, useMph),
+                peakSpeed = speedText(peakSpeedMs, useMph),
+                average = speedText(averageSpeedKmh / 3.6f, useMph),
                 highSpeedRunning = "%.0f m".format(highSpeedDistanceM),
                 sprints = sprintCount,
                 fatiguePoint = fatiguePointCalc,
