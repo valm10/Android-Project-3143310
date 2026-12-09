@@ -50,6 +50,7 @@ import java.util.Locale
 //Home Screen function
 @Composable
 fun HomeScreen(
+    useMph: Boolean,
     sessions: List<SessionEntity>,
     onStartClick: () -> Unit,
     onSettingsClick: () -> Unit
@@ -66,7 +67,7 @@ fun HomeScreen(
             onStartClick = { onStartClick() },
             onSettingsClick = { onSettingsClick() }
         )
-        SavedSessionsList(sessions = sessions, modifier = Modifier.weight(1f))
+        SavedSessionsList(sessions = sessions, modifier = Modifier.weight(1f), useMph = useMph)
     }
 }
 
@@ -130,7 +131,7 @@ private fun HomeButtons(
 
 // Card from past sessions
 @Composable
-private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier = Modifier) {
+private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier = Modifier, useMph: Boolean) {
     if (sessions.isEmpty()) {
         Box(
             modifier = modifier.fillMaxWidth(),
@@ -141,7 +142,7 @@ private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier 
     } else {
         LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(sessions, key = { _, s -> s.id }) { index, session ->
-                SessionCard(session, previous = sessions.getOrNull(index + 1))
+                SessionCard(session, previous = sessions.getOrNull(index + 1), useMph = useMph)
             }
         }
     }
@@ -149,7 +150,7 @@ private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier 
 
 // Card for each Saved session
 @Composable
-private fun SessionCard(session: SessionEntity, previous: SessionEntity?) {
+private fun SessionCard(session: SessionEntity, previous: SessionEntity?, useMph: Boolean) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -173,7 +174,7 @@ private fun SessionCard(session: SessionEntity, previous: SessionEntity?) {
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = "${"%.2f km".format(session.distanceMeters / 1000)} · ${
+                    text = "${distanceText(session.distanceMeters, useMph)} · ${
                         "%02d:%02d".format(
                             session.durationSeconds / 60,
                             session.durationSeconds % 60
@@ -193,7 +194,7 @@ private fun SessionCard(session: SessionEntity, previous: SessionEntity?) {
             Text(
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.ExtraBold,
-                text = "%.1f km/h".format(session.peakSpeedMs * 3.6f)
+                text = speedText(session.peakSpeedMs, useMph)
             )
         }
     }
@@ -229,6 +230,7 @@ private fun PerformanceArrow(label: String, current: Float, previous: Float?) {
 fun HomeScreenPreview() {
     GasTheme {
         HomeScreen(
+            useMph = false,
             sessions = listOf(
                 SessionEntity(
                     startedAt = System.currentTimeMillis(),

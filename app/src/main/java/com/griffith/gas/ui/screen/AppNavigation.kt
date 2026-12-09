@@ -17,6 +17,10 @@ import androidx.navigation.navArgument
 import com.griffith.gas.SettingsActivity
 import com.griffith.gas.data.SessionDao
 import com.griffith.gas.data.SessionEntity
+import android.content.SharedPreferences
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 @Composable
 fun AppNavigation(sessionDao: SessionDao) {
@@ -27,12 +31,23 @@ fun AppNavigation(sessionDao: SessionDao) {
         //Navigation button
         composable("home") {
             val sessions by remember { sessionDao.getAll() }.collectAsState(initial = emptyList())
+            val prefs = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            var useMph by remember { mutableStateOf(prefs.getBoolean("useMph", false)) }
+            DisposableEffect(Unit) {
+                val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    if (key == "useMph") {
+                        useMph = prefs.getBoolean("useMph", false)
+                    }
+                }
+                prefs.registerOnSharedPreferenceChangeListener(listener)
+                onDispose {prefs.unregisterOnSharedPreferenceChangeListener(listener)}
+            }
             HomeScreen(
                 sessions = sessions,
+                useMph = useMph,
                 onStartClick = { navControl.navigate("liveSession") },
                 // Settings button carries value to next screen (threshold)
                 onSettingsClick = {
-                    val prefs = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
                     val saved = prefs.getInt("threshold", 20)
                     val miles = prefs.getBoolean("useMph", false)
                     val i = Intent(context, SettingsActivity::class.java)
