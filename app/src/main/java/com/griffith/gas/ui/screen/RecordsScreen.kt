@@ -73,7 +73,7 @@ fun RecordsScreen(sessions: List<SessionEntity>, useMph: Boolean, modifier: Modi
     }
 }
 
-// Records Page
+// Records Page function that displays records and back button
 @Composable
 fun RecordsPage(sessions : List<SessionEntity>, useMph : Boolean, onBackClick : () -> Unit) {
     Column(Modifier
@@ -136,7 +136,7 @@ private fun RecordCard(title: String, value: String, startedAt: Long) {
         }
     }
 }
-
+// Records Screen Preview
 @Preview(showBackground = true)
 @Composable
 fun RecordsScreenPreview() {

@@ -8,7 +8,6 @@ fun speedText(speedMs: Float, useMph: Boolean): String {
         return "%.1f km/h".format(speedMs * 3.6f)
     }
 }
-
 fun distanceText(meters: Float, useMph: Boolean): String {
     if (useMph) {
         return "%.2f mi".format(meters / 1609.34f)
@@ -16,7 +15,7 @@ fun distanceText(meters: Float, useMph: Boolean): String {
         return "%.2f km".format(meters / 1000)
     }
 }
-
+// Speed Metric
 fun speedValue(speedMs: Float, useMph: Boolean): Float {
     if (useMph) {
         return speedMs * 2.23694f
@@ -24,7 +23,7 @@ fun speedValue(speedMs: Float, useMph: Boolean): Float {
         return speedMs * 3.6f
     }
 }
-
+// Distance metric
 fun distanceValue(meters: Float, useMph: Boolean): Float {
     if (useMph) {
         return meters / 1609.34f
@@ -32,7 +31,7 @@ fun distanceValue(meters: Float, useMph: Boolean): Float {
         return meters / 1000f
     }
 }
-
+// Distance label
 fun distanceLabel(useMph: Boolean): String {
     if (useMph) {
         return "mi"
@@ -40,7 +39,7 @@ fun distanceLabel(useMph: Boolean): String {
         return "km"
     }
 }
-
+// Speed Label
 fun speedLabel(useMph: Boolean): String {
     if (useMph) {
         return "mph"

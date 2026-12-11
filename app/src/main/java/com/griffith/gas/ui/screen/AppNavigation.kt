@@ -2,11 +2,15 @@ package com.griffith.gas.ui.screen
 
 import android.content.Context.MODE_PRIVATE
 import android.content.Intent
+import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -17,10 +21,6 @@ import androidx.navigation.navArgument
 import com.griffith.gas.SettingsActivity
 import com.griffith.gas.data.SessionDao
 import com.griffith.gas.data.SessionEntity
-import android.content.SharedPreferences
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 
 @Composable
 fun AppNavigation(sessionDao: SessionDao) {
@@ -117,9 +117,9 @@ fun AppNavigation(sessionDao: SessionDao) {
             } else {
                 "None"
             }
-            // Save Data in a block
+            // Save Data in a block, only save sessions that lasted longer than 0 seconds
             LaunchedEffect(Unit) {
-                if (!sessionViewModel.savedThisSession) {
+                if (!sessionViewModel.savedThisSession && durationSeconds > 0) {
                     sessionViewModel.savedThisSession = true
                     sessionDao.insert(
                         SessionEntity(
