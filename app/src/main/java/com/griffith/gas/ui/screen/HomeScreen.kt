@@ -19,10 +19,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,7 +55,8 @@ fun HomeScreen(
     useMph: Boolean,
     sessions: List<SessionEntity>,
     onStartClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onRecordsClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -65,7 +68,8 @@ fun HomeScreen(
         LogoHeader()
         HomeButtons(
             onStartClick = { onStartClick() },
-            onSettingsClick = { onSettingsClick() }
+            onSettingsClick = { onSettingsClick() },
+            onRecordsClick = { onRecordsClick() }
         )
         SavedSessionsList(sessions = sessions, modifier = Modifier.weight(1f), useMph = useMph)
     }
@@ -100,7 +104,8 @@ private fun LogoHeader() {
 @Composable
 private fun HomeButtons(
     onStartClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onRecordsClick: () -> Unit
 ) {
 
     Button(
@@ -114,24 +119,48 @@ private fun HomeButtons(
         Spacer(modifier = Modifier.width(8.dp))
         Text("Start Session")
     }
-    OutlinedButton(
+    // Records and Settings Row
+    Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp),
-        onClick = onSettingsClick,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings icon")
-        Spacer(modifier = Modifier.width(8.dp))
-        Text("Settings")
+        OutlinedButton(
+            modifier = Modifier
+                .height(52.dp)
+                .weight(1f),
+            onClick = onRecordsClick,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
+        ) {
+            Icon(imageVector = Icons.Default.EmojiEvents, contentDescription = "Records icon")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Records")
+        }
+        OutlinedButton(
+            modifier = Modifier
+                .weight(1f)
+                .height(52.dp),
+            onClick = onSettingsClick,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground)
+        ) {
+            Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings icon")
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Settings")
+        }
     }
 }
 
 // Card from past sessions
 @Composable
-private fun SavedSessionsList(sessions: List<SessionEntity>, modifier: Modifier = Modifier, useMph: Boolean) {
+private fun SavedSessionsList(
+    sessions: List<SessionEntity>,
+    modifier: Modifier = Modifier,
+    useMph: Boolean
+) {
     if (sessions.isEmpty()) {
         Box(
             modifier = modifier.fillMaxWidth(),
@@ -258,7 +287,8 @@ fun HomeScreenPreview() {
                 )
             ),
             onStartClick = { },
-            onSettingsClick = { }
+            onSettingsClick = { },
+            onRecordsClick = { }
         )
     }
 }

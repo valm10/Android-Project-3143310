@@ -46,6 +46,7 @@ fun AppNavigation(sessionDao: SessionDao) {
                 sessions = sessions,
                 useMph = useMph,
                 onStartClick = { navControl.navigate("liveSession") },
+                onRecordsClick = { navControl.navigate("records") },
                 // Settings button carries value to next screen (threshold)
                 onSettingsClick = {
                     val saved = prefs.getInt("threshold", 20)
@@ -56,6 +57,13 @@ fun AppNavigation(sessionDao: SessionDao) {
                     context.startActivity(i)
                 }
             )
+        }
+        // Records page best values from saved sessions
+        composable("records") {
+            val sessions by remember { sessionDao.getAll() }.collectAsState(initial = emptyList())
+            val prefs = context.getSharedPreferences("gas_settings", MODE_PRIVATE)
+            val useMph = prefs.getBoolean("useMph", false)
+            RecordsPage(sessions = sessions, useMph = useMph, onBackClick = { navControl.popBackStack() })
         }
         //Navigation button carries value to next screen
         composable("liveSession") {
