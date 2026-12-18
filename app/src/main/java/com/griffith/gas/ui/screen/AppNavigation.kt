@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -102,7 +103,7 @@ fun AppNavigation(sessionDao: SessionDao) {
             val sprintCount = countSprints(sessionViewModel.samples, highSpeedThreshold)
             // Fatigue
             // block length in seconds, 10 for testing, 5 minutes for real sessions
-            val blockSeconds = 10
+            val blockSeconds = 300
             val blockDistancesM =
                 highSpeedPerBlock(sessionViewModel.samples, blockSeconds, highSpeedThreshold)
             val completeBlockDistancesM = blockDistancesM.take(durationSeconds / blockSeconds)
