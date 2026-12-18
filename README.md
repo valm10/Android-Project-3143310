@@ -1,4 +1,4 @@
-![Gas banner](banner.png)
+![Gas banner](READMEbanner.png)
 
 # Gas – Football Sprint & Fatigue Tracker
 
